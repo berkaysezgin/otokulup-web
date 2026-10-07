@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<title>Yeni Şifre · OtoKulüp</title>
+<style>
+  :root { color-scheme: light dark;
+    --bg:#F7F7F9; --surface:#fff; --border:#E8E8EC; --text:#16161A; --text2:#6B6B76; --muted:#A3A3AD;
+    --primary:#14235A; --on-primary:#fff; --navy:#0E1B3D; --lime:#C6F432; --green:#22A45D; --red:#E5484D; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0A1022; --surface:#131B33; --border:#27314F; --text:#F1F3F9; --text2:#A9B1C7; --muted:#6F7996;
+      --primary:#C6F432; --on-primary:#0E1B3D; }
+  }
+  * { box-sizing: border-box; margin: 0; }
+  body { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px 16px;
+    background: var(--bg); color: var(--text);
+    font: 16px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  .card { width: 100%; max-width: 420px; background: var(--surface); border: 1px solid var(--border);
+    border-radius: 24px; padding: 32px 24px 28px; }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; margin-bottom: 24px; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--navy); display: grid; place-items: center;
+    color: var(--lime); font-size: 13px; font-weight: 800; }
+  .brand b { color: var(--text); } .brand span { color: #8FB300; }
+  @media (prefers-color-scheme: dark) { .brand span { color: var(--lime); } }
+  h1 { font-size: 22px; line-height: 1.25; font-weight: 800; margin-bottom: 6px; }
+  p { color: var(--text2); font-size: 14.5px; }
+  label { display: block; font-size: 13px; font-weight: 600; color: var(--text2); margin: 18px 0 6px; }
+  .field { position: relative; }
+  input { width: 100%; height: 50px; padding: 0 86px 0 14px; border-radius: 12px; border: 1.5px solid var(--border);
+    background: var(--bg); color: var(--text); font: inherit; }
+  input:focus { outline: none; border-color: var(--primary); }
+  .toggle { position: absolute; right: 6px; top: 6px; height: 38px; padding: 0 10px; border: 0; border-radius: 9px;
+    background: transparent; color: var(--text2); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+  ul { list-style: none; padding: 0; margin: 10px 0 0; }
+  li { font-size: 13px; color: var(--muted); padding: 2px 0 2px 22px; position: relative; }
+  li::before { content: ""; position: absolute; left: 2px; top: 8px; width: 10px; height: 10px; border-radius: 50%;
+    border: 1.5px solid var(--muted); }
+  li.ok { color: var(--text2); }
+  li.ok::before { background: var(--green); border-color: var(--green); }
+  .btn { display: block; width: 100%; margin-top: 22px; height: 52px; border: 0; border-radius: 14px;
+    background: var(--primary); color: var(--on-primary); font: inherit; font-weight: 700; cursor: pointer;
+    text-align: center; line-height: 52px; text-decoration: none; }
+  .btn:disabled { opacity: .45; cursor: default; }
+  .msg { margin-top: 12px; font-size: 13.5px; color: var(--red); min-height: 20px; }
+  .badge { width: 72px; height: 72px; border-radius: 50%; display: grid; place-items: center; margin-bottom: 18px; }
+  .badge.ok { background: rgba(34,164,93,.14); color: var(--green); }
+  .badge.err { background: rgba(229,72,77,.14); color: var(--red); }
+  .badge svg { width: 36px; height: 36px; }
+  .hint { margin-top: 14px; font-size: 13px; color: var(--muted); }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand"><div class="logo">OK</div><div><b>Oto</b><span>Kulüp</span></div></div>
+
+  <!-- 1) Yeni şifre formu -->
+  <form id="form" hidden novalidate>
+    <h1>Yeni şifreni belirle</h1>
+    <p>OtoKulüp hesabın için yeni bir şifre yaz.</p>
+
+    <label for="p1">Yeni şifre</label>
+    <div class="field">
+      <input id="p1" type="password" autocomplete="new-password" required>
+      <button type="button" class="toggle" id="toggle" aria-controls="p1 p2">Göster</button>
+    </div>
+    <ul id="rules" aria-live="polite">
+      <li data-rule="len">En az 8 karakter</li>
+      <li data-rule="upper">Bir büyük harf (A-Z)</li>
+      <li data-rule="lower">Bir küçük harf (a-z)</li>
+      <li data-rule="digit">Bir rakam (0-9)</li>
+      <li data-rule="punct">Bir noktalama işareti (. ! ? * - _ gibi)</li>
+    </ul>
+
+    <label for="p2">Yeni şifre (tekrar)</label>
+    <div class="field"><input id="p2" type="password" autocomplete="new-password" required></div>
+
+    <button class="btn" id="save" disabled>Şifreyi değiştir</button>
+    <div class="msg" id="msg" role="alert"></div>
+  </form>
+
+  <!-- 2) Başarılı -->
+  <section id="done" hidden>
+    <div class="badge ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1>Şifren değişti</h1>
+    <p>OtoKulüp uygulamasına dönüp e-postan (ya da kullanıcı adın) ve yeni şifrenle giriş yapabilirsin.</p>
+    <p class="hint">Bu sayfayı kapatabilirsin.</p>
+  </section>
+
+  <!-- 3) Bağlantı geçersiz -->
+  <section id="bad" hidden>
+    <div class="badge err"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v6M12 17h.01"/></svg></div>
+    <h1>Bağlantı geçersiz</h1>
+    <p id="badText">Bu şifre sıfırlama bağlantısının süresi dolmuş ya da daha önce kullanılmış. Uygulamada "Şifremi unuttum"a basarak yeni bir bağlantı isteyebilirsin.</p>
+  </section>
+</main>
+<script>
+(function () {
+  var API = 'https://ipzvgusbspqmvjiibfmj.supabase.co/auth/v1';
+  var KEY = 'sb_publishable_xkVwuWTs5lKjNDkguKZnVw_KtwdEIxi'; // herkese açık anahtar (gizli değil)
+
+  // Supabase bağlantıyı doğrulayınca buraya şöyle yönlendirir:
+  //   başarı: #access_token=...&type=recovery      hata: #error=...&error_code=...
+  var hash = new URLSearchParams(location.hash.slice(1));
+  var query = new URLSearchParams(location.search);
+  var token = hash.get('access_token');
+  var failed = hash.get('error') || hash.get('error_code') || query.get('error') || query.get('error_code');
+
+  // Anahtar adres çubuğunda ve tarayıcı geçmişinde kalmasın.
+  if (location.hash || location.search) history.replaceState(null, '', location.pathname);
+
+  var $ = function (id) { return document.getElementById(id); };
+  function show(id) { ['form', 'done', 'bad'].forEach(function (x) { $(x).hidden = x !== id; }); }
+
+  if (failed || !token) {
+    if (!failed && !token) {
+      $('badText').textContent = 'Bu sayfa yalnızca e-postandaki şifre sıfırlama bağlantısıyla açılır. ' +
+        'Uygulamada "Şifremi unuttum"a basarak bağlantı isteyebilirsin.';
+    }
+    show('bad');
+    return;
+  }
+  show('form');
+
+  var rules = {
+    len: function (p) { return p.length >= 8; },
+    upper: function (p) { return /[A-ZÇĞİÖŞÜ]/.test(p); },
+    lower: function (p) { return /[a-zçğıöşü]/.test(p); },
+    digit: function (p) { return /[0-9]/.test(p); },
+    punct: function (p) { return /[^A-Za-z0-9ÇĞİÖŞÜçğıöşü\s]/.test(p); }
+  };
+  var p1 = $('p1'), p2 = $('p2'), save = $('save'), msg = $('msg'), busy = false;
+
+  function check() {
+    var ok = true;
+    document.querySelectorAll('#rules li').forEach(function (li) {
+      var pass = rules[li.dataset.rule](p1.value);
+      li.classList.toggle('ok', pass);
+      if (!pass) ok = false;
+    });
+    var same = p1.value === p2.value;
+    msg.textContent = p2.value && !same ? 'Şifreler aynı değil.' : '';
+    save.disabled = busy || !ok || !same;
+  }
+  p1.addEventListener('input', check);
+  p2.addEventListener('input', check);
+
+  $('toggle').addEventListener('click', function () {
+    var showing = p1.type === 'text';
+    p1.type = p2.type = showing ? 'password' : 'text';
+    this.textContent = showing ? 'Göster' : 'Gizle';
+  });
+
+  $('form').addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (save.disabled) return;
+    busy = true; save.disabled = true; save.textContent = 'Kaydediliyor…'; msg.textContent = '';
+    fetch(API + '/user', {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json', 'apikey': KEY, 'Authorization': 'Bearer ' + token },
+      body: JSON.stringify({ password: p1.value })
+    }).then(function (res) {
+      if (res.ok) { p1.value = p2.value = ''; show('done'); return; }
+      return res.json().catch(function () { return {}; }).then(function (body) {
+        var text = String(body.msg || body.message || body.error_description || '').toLowerCase();
+        if (res.status === 401 || res.status === 403) { show('bad'); return; }
+        if (text.indexOf('different from the old') >= 0 || body.error_code === 'same_password') {
+          throw new Error('Yeni şifren eskisinden farklı olmalı.');
+        }
+        if (res.status === 429) throw new Error('Çok fazla deneme yapıldı. Birkaç dakika sonra tekrar dene.');
+        throw new Error('Şifre değiştirilemedi. Lütfen tekrar dene.');
+      });
+    }).catch(function (err) {
+      msg.textContent = err && err.message && err.name !== 'TypeError'
+        ? err.message : 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
+    }).then(function () {
+      busy = false; save.textContent = 'Şifreyi değiştir'; check();
+    });
+  });
+})();
+</script>
+</body>
+</html>
