@@ -1,0 +1,24 @@
+# Supabase ücretsiz planı, bir hafta hareketsiz kalan projeyi duraklatır.
+# Bu iş iki günde bir veritabanına küçük bir istek atarak projeyi uyanık tutar.
+name: Supabase uyanık tut
+
+on:
+  schedule:
+    - cron: "17 6 */2 * *"   # iki günde bir, 06:17 UTC (09:17 İstanbul)
+  workflow_dispatch: {}       # elle de çalıştırılabilir
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Supabase'e istek at
+        env:
+          SUPABASE_URL: https://ipzvgusbspqmvjiibfmj.supabase.co
+          # Herkese açık (publishable) anahtar; uygulamanın içinde de bulunuyor, gizli değil.
+          SUPABASE_KEY: sb_publishable_xkVwuWTs5lKjNDkguKZnVw_KtwdEIxi
+        run: |
+          code=$(curl -s -o /dev/null -w "%{http_code}" \
+            "$SUPABASE_URL/rest/v1/communities?select=id&limit=1" \
+            -H "apikey: $SUPABASE_KEY" -H "Authorization: Bearer $SUPABASE_KEY")
+          echo "Yanıt kodu: $code"
+          test "$code" -lt 500
