@@ -75,7 +75,8 @@
 
   /* Örnek gönderi */
   .post{background:var(--white);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:480px;
-        margin-left:auto;position:sticky;top:24px}
+        margin-left:auto}
+  .post-col{position:sticky;top:24px}
   .post-head{display:flex;align-items:center;gap:12px}
   .av{width:42px;height:42px;border-radius:50%;background:#E9ECF5;color:var(--primary);display:grid;place-items:center;font:700 16px/1 var(--display)}
   .who b{display:block;font-size:16px}
@@ -117,7 +118,8 @@
     .hero{padding:32px 0 72px}
     .hero .wrap,.split{grid-template-columns:1fr;gap:40px}
     .plate-stage{min-height:200px}
-    .post{margin-left:0;position:static}
+    .post{margin-left:0}
+    .post-col{position:static}
     .post-caption{margin-left:0}
     .section,.closing{padding:64px 0}
     .trust .wrap{grid-template-columns:1fr;gap:28px}
@@ -191,7 +193,7 @@
         </ul>
       </div>
 
-      <div>
+      <div class="post-col">
         <article class="post" aria-label="Örnek gönderi">
           <div class="post-head">
             <div class="av">MK</div>
