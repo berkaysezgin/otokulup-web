@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Gönderi · OtoKulüp</title>
+<meta property="og:title" content="OtoKulüp'te bir gönderi">
+<meta property="og:description" content="Araç sahiplerinin topluluğu: sor, paylaş, çözüm bul.">
+<style>
+  :root{--primary:#14235A;--primary-soft:#F0F9CC;--accent:#C6F432;--navy:#0E1B3D;--bg:#F7F7F9;--surface:#fff;--border:#E8E8EC;
+        --text:#16161A;--text2:#6B6B76;--muted:#A3A3AD}
+  *{box-sizing:border-box;margin:0}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;
+       background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif}
+  .card{width:100%;max-width:420px;background:var(--surface);border:1px solid var(--border);border-radius:24px;
+        padding:40px 28px 32px;text-align:center;box-shadow:0 12px 40px rgba(22,22,26,.06)}
+  .brand{display:inline-flex;align-items:center;gap:8px;font-weight:800;font-size:15px;color:var(--text);margin-bottom:28px}
+  .brand svg{width:30px;height:30px;display:block}
+  .avatar{width:84px;height:84px;border-radius:22px;margin:0 auto 18px;display:grid;place-items:center;
+          background:var(--navy);color:var(--accent);overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .avatar svg{width:42px;height:42px}
+  .eyebrow{font-size:13px;font-weight:700;color:var(--text2);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+  h1{font-size:24px;line-height:1.25;font-weight:800;margin-bottom:6px;overflow-wrap:anywhere}
+  .meta{font-size:13px;color:var(--muted);margin-bottom:14px}
+  p{color:var(--text2);font-size:15px}
+  .btn{display:block;margin-top:28px;padding:15px 20px;border-radius:14px;background:var(--primary);color:#fff;
+       font-weight:700;font-size:16px;text-decoration:none}
+  .btn:active{transform:scale(.98)}
+  .hint{margin-top:14px;font-size:13px;color:var(--muted)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<main class="card">
+  <div class="brand">
+    <svg viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" rx="24" fill="#0E1B3D"/><polygon points="84,50 67,79.4 33,79.4 16,50 33,20.6 67,20.6" fill="#C6F432" stroke="#C6F432" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="50" r="19" fill="#0E1B3D"/><circle cx="50" cy="50" r="12.5" fill="none" stroke="#C6F432" stroke-width="3.6"/><circle cx="50" cy="50" r="3.6" fill="#C6F432"/><path d="M37.5 50 H46.4 M53.6 50 H62.5 M50 53.6 V62.5" stroke="#C6F432" stroke-width="3.6" stroke-linecap="round"/></svg>
+    OtoKulüp
+  </div>
+
+  <div class="avatar" id="avatar">
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M18.9 6c-.2-.6-.8-1-1.4-1h-11c-.7 0-1.2.4-1.4 1L3 12v8c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-1h12v1c0 .6.4 1 1 1h1c.6 0 1-.4 1-1v-8l-2.1-6zM6.5 16c-.8 0-1.5-.7-1.5-1.5S5.7 13 6.5 13s1.5.7 1.5 1.5S7.3 16 6.5 16zm11 0c-.8 0-1.5-.7-1.5-1.5s.7-1.5 1.5-1.5 1.5.7 1.5 1.5-.7 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/></svg>
+  </div>
+  <div class="eyebrow" id="eyebrow">Sana bir gönderi gönderildi</div>
+  <h1 id="title">OtoKulüp'te bir gönderi</h1>
+  <div class="meta hidden" id="meta"></div>
+  <p id="text">Gönderinin tamamını ve yorumları OtoKulüp uygulamasında görebilirsin. Araç sahiplerinin topluluğu: sor, deneyimini paylaş, çözüm bul.</p>
+
+  <a class="btn hidden" id="open">Uygulamada Aç</a>
+  <p class="hint" id="hint">OtoKulüp'ün Android sürümü test aşamasında, iPhone sürümü hazırlanıyor.</p>
+</main>
+<script>
+  var SUPABASE = 'https://ipzvgusbspqmvjiibfmj.supabase.co';
+  var KEY = 'sb_publishable_xkVwuWTs5lKjNDkguKZnVw_KtwdEIxi'; // herkese açık anahtar
+  var APP = 'com.otokulup.otokulup';
+  var id = new URLSearchParams(location.search).get('g') || '';
+  var valid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+  var android = /Android/i.test(navigator.userAgent);
+
+  // Telefondaysa uygulamayı açan düğme. Uygulama yüklü değilse Android mağazaya yönlendirir.
+  if (android) {
+    var btn = document.getElementById('open');
+    btn.href = 'intent://' + (valid ? 'gonderi?g=' + id : 'davet') +
+               '#Intent;scheme=' + APP + ';package=' + APP + ';end';
+    btn.classList.remove('hidden');
+    document.getElementById('hint').textContent =
+      "Uygulama yüklü değilse önce indirmen gerekir. OtoKulüp şu an test aşamasında; çok yakında Google Play'de.";
+  }
+
+  if (valid) {
+    fetch(SUPABASE + '/rest/v1/rpc/post_share_preview', {
+      method: 'POST',
+      headers: {apikey: KEY, Authorization: 'Bearer ' + KEY, 'Content-Type': 'application/json'},
+      body: JSON.stringify({p_id: id})
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (p) {
+      if (!p) return;
+      document.title = p.title + ' · OtoKulüp';
+      document.getElementById('eyebrow').textContent =
+        p.is_question ? (p.is_solved ? 'Çözülmüş soru' : 'Soru') : 'Gönderi';
+      document.getElementById('title').textContent = p.title;
+      var parts = [];
+      if (p.vehicle) parts.push(p.vehicle);
+      if (p.community) parts.push(p.community);
+      parts.push(p.comment_count + ' yorum');
+      var meta = document.getElementById('meta');
+      meta.textContent = parts.join(' · ');
+      meta.classList.remove('hidden');
+      if (android) document.getElementById('open').textContent = 'Gönderiyi Uygulamada Aç';
+    }).catch(function () {});
+  }
+</script>
+</body>
+</html>
