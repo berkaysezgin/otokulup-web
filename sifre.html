@@ -59,10 +59,10 @@
 
   <!-- 1) Yeni şifre formu -->
   <form id="form" hidden novalidate>
-    <h1>Yeni şifreni belirle</h1>
+    <h1>Yeni Şifreni Belirle</h1>
     <p>OtoKulüp hesabın için yeni bir şifre yaz.</p>
 
-    <label for="p1">Yeni şifre</label>
+    <label for="p1">Yeni Şifre</label>
     <div class="field">
       <input id="p1" type="password" autocomplete="new-password" required>
       <button type="button" class="toggle" id="toggle" aria-controls="p1 p2">Göster</button>
@@ -75,10 +75,10 @@
       <li data-rule="punct">Bir özel karakter (. ! ? * - _ gibi)</li>
     </ul>
 
-    <label for="p2">Yeni şifre (tekrar)</label>
+    <label for="p2">Yeni Şifre (Tekrar)</label>
     <div class="field"><input id="p2" type="password" autocomplete="new-password" required></div>
 
-    <button class="btn" id="save" disabled>Şifreyi değiştir</button>
+    <button class="btn" id="save" disabled>Şifreyi Değiştir</button>
     <div class="msg" id="msg" role="alert"></div>
   </form>
 
@@ -177,7 +177,7 @@
       msg.textContent = err && err.message && err.name !== 'TypeError'
         ? err.message : 'Sunucuya ulaşılamadı. İnternet bağlantını kontrol edip tekrar dene.';
     }).then(function () {
-      busy = false; save.textContent = 'Şifreyi değiştir'; check();
+      busy = false; save.textContent = 'Şifreyi Değiştir'; check();
     });
   });
 })();
