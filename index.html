@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OtoKulüp · Aynı arabayı kullananların topluluğu</title>
-<meta name="description" content="OtoKulüp, araç sahiplerinin soru sorduğu, deneyim paylaştığı ve aynı aracı kullananlarla çözüm bulduğu topluluk uygulaması.">
+<meta name="description" content="OtoKulüp, araç sahiplerinin soru sorduğu, deneyim ve masraf paylaştığı, aynı aracı kullananlarla çözüm bulduğu topluluk uygulaması. Android ve iPhone için.">
 <meta property="og:title" content="OtoKulüp">
 <meta property="og:description" content="Aynı arabayı kullananlar burada. Sor, paylaş, çözümü bul.">
 <meta property="og:url" content="https://oto.kulupapp.com/">
@@ -93,6 +93,45 @@
   .post-foot{display:flex;gap:20px;margin-top:18px;color:var(--ink2);font-size:15px}
   .post-caption{max-width:480px;margin:12px 0 0 auto;color:#8A8A96;font-size:14px}
 
+  /* Platform */
+  .stores{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+  .store{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 16px;border-radius:12px;
+         border:1.5px solid #3A4A78;color:#fff;font:500 15px/1.15 var(--text)}
+  .store svg{width:22px;height:22px;flex:none}
+  .store small{display:block;color:#8F98B5;font-size:12px}
+  .store b{font-weight:600}
+  .store.on{border-color:var(--lime)}
+  .store.on small{color:var(--lime)}
+
+  /* Örnekler */
+  .examples{padding:0 0 96px}
+  .examples h2{max-width:20ch}
+  .ex-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:40px;align-items:start}
+  .ex{background:var(--white);border:1px solid var(--line);border-radius:18px;padding:20px}
+  .ex-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ex-car{font-size:14px;color:var(--ink2);font-weight:500}
+  .tag{font:600 12px/1 var(--text);padding:6px 10px;border-radius:999px;white-space:nowrap}
+  .t-bakim{background:#E6F6EC;color:#16803F}
+  .t-tamir{background:#EFEAFB;color:#5B3CC4}
+  .t-kaza{background:#FDECEC;color:#C23434}
+  .t-temiz{background:#FFF1E3;color:#B85C00}
+  .t-mod{background:#E8EEFC;color:#2F55C8}
+  .t-ses{background:#14235A;color:var(--lime)}
+  .ex h3{font:600 18px/1.3 var(--text);margin-top:14px}
+  .ex p{color:var(--ink2);font-size:15px;margin-top:6px}
+  .ex .cost{margin-top:12px}
+  .median{margin-top:12px;font-size:14px;color:var(--ink2);background:#F3F5FA;border-radius:10px;padding:10px 12px}
+  .median strong{color:var(--ink)}
+  .wave{display:flex;align-items:center;gap:12px;margin-top:14px;background:#F3F5FA;border-radius:12px;padding:10px 12px}
+  .play{width:36px;height:36px;border-radius:50%;background:var(--primary);display:grid;place-items:center;flex:none}
+  .play svg{width:14px;height:14px}
+  .bars{display:flex;align-items:center;gap:2px;height:30px;flex:1}
+  .bars i{display:block;width:3px;border-radius:2px;background:#B9C1D9}
+  .bars i.p{background:var(--primary)}
+  .wave time{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums}
+  .ex-foot{display:flex;gap:16px;margin-top:14px;color:#8A8A96;font-size:14px}
+  .ex-note{margin-top:18px;color:#8A8A96;font-size:14px}
+
   /* Güven */
   .trust{background:var(--white);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
   .trust .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;padding-top:56px;padding-bottom:56px}
@@ -123,6 +162,11 @@
     .post-caption{margin-left:0}
     .section,.closing{padding:64px 0}
     .trust .wrap{grid-template-columns:1fr;gap:28px}
+    .ex-grid{grid-template-columns:1fr}
+    .examples{padding-bottom:64px}
+  }
+  @media (min-width:861px) and (max-width:1060px){
+    .ex-grid{grid-template-columns:1fr 1fr}
   }
   @media (prefers-reduced-motion:no-preference){
     .plate{animation:settle .9s cubic-bezier(.2,.8,.2,1) both}
@@ -156,7 +200,16 @@
           <a class="btn btn-lime" href="mailto:destek@kulupapp.com?subject=OtoKul%C3%BCp%20testine%20kat%C4%B1lmak%20istiyorum">Teste katıl</a>
           <a class="btn btn-ghost" href="#neler">Neler var?</a>
         </div>
-        <p class="note">Android için test aşamasında. Çok yakında Google Play'de.</p>
+        <div class="stores" aria-label="Platformlar">
+          <span class="store on">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M10.5 18.5h3"/></svg>
+            <span><small>Test sürümü açık</small><b>Android</b></span>
+          </span>
+          <span class="store">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10 5h4"/></svg>
+            <span><small>Hazırlanıyor</small><b>iPhone</b></span>
+          </span>
+        </div>
       </div>
       <div class="plate-stage" aria-hidden="true">
         <div class="road"></div>
@@ -183,12 +236,16 @@
             <div><b>Masrafını paylaş</b><span>Hangi işe kaç lira, hangi şehirde, kaçıncı kilometrede ödendi; ustaya gitmeden fikrin olsun.</span></div>
           </li>
           <li>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12h2M7 8v8M11 5v14M15 9v6M19 11v2"/></svg>
+            <div><b>Bu ses ne?</b><span>Arabadan gelen sesi 15 saniye kaydet, gönderine ekle. Aynı sesi duymuş biri ne olduğunu söylesin.</span></div>
+          </li>
+          <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9.5" r="2.4"/><path d="M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6M15 14.6c2.6-.3 4.6 1.1 5.2 3.9"/></svg>
             <div><b>Kulübünü bul ya da kur</b><span>Marka kulüpleri ve konu toplulukları. Kendi kulübünü açıp üyeleri sen onaylayabilirsin.</span></div>
           </li>
           <li>
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.9 1.9 0 0 0 3.4 0"/></svg>
-            <div><b>Cevap gelince haberin olsun</b><span>Sorunun yanıtlanınca, beğenilince ya da kulübüne katılım isteği gelince bildirim alırsın.</span></div>
+            <div><b>Cevap gelince haberin olsun</b><span>Sorunun yanıtlanınca ya da kulübüne katılım isteği gelince bildirim alırsın. Her pazar da aracınla ilgili haftanın özeti gelir.</span></div>
           </li>
         </ul>
       </div>
@@ -214,6 +271,64 @@
     </div>
   </section>
 
+  <section class="examples" aria-labelledby="ornekler">
+    <div class="wrap">
+      <h2 id="ornekler">Bakımdan kazaya, her konu kendi yerinde.</h2>
+      <p class="lead">Gönderiler aracına ve konusuna göre ayrılır. Aradığını bulmak için sayfalarca forum okuman gerekmez.</p>
+      <div class="ex-grid">
+        <article class="ex" aria-label="Örnek gönderi: Yıllık bakım">
+          <div class="ex-top"><span class="ex-car">Renault Clio 1.0 TCe, 2021</span><span class="tag t-bakim">Yıllık Bakım</span></div>
+          <h3>60.000 km bakımı yetkili serviste</h3>
+          <p>Yağ, filtreler ve buji değişti. Fren hidroliğini de önerdiler, yaptırdım.</p>
+          <div class="cost"><span><strong>7.850 TL</strong></span><span>Bursa</span><span>60.200 km</span></div>
+          <div class="ex-foot"><span>9 yorum</span><span>21 beğeni</span></div>
+        </article>
+
+        <article class="ex" aria-label="Örnek gönderi: Bu ses ne?">
+          <div class="ex-top"><span class="ex-car">Fiat Egea 1.3 Multijet, 2018</span><span class="tag t-tamir">Tamirat</span></div>
+          <h3>Direksiyonu sonuna kadar çevirince tıkırtı</h3>
+          <p>Park ederken sol tarafta çıkıyor. Sesi kaydettim, dinleyin.</p>
+          <div class="wave" aria-label="12 saniyelik ses kaydı">
+            <span class="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12-7.5z" fill="#C6F432"/></svg></span>
+            <span class="bars" aria-hidden="true"><i class="p" style="height:8px"></i><i class="p" style="height:14px"></i><i class="p" style="height:22px"></i><i class="p" style="height:12px"></i><i class="p" style="height:26px"></i><i class="p" style="height:18px"></i><i class="p" style="height:9px"></i><i class="p" style="height:20px"></i><i class="p" style="height:28px"></i><i class="p" style="height:16px"></i><i class="p" style="height:10px"></i><i style="height:24px"></i><i style="height:30px"></i><i style="height:14px"></i><i style="height:8px"></i><i style="height:18px"></i><i style="height:26px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:16px"></i><i style="height:24px"></i><i style="height:12px"></i><i style="height:8px"></i><i style="height:14px"></i><i style="height:20px"></i><i style="height:10px"></i><i style="height:6px"></i></span>
+            <time>0:04 / 0:12</time>
+          </div>
+          <div class="ex-foot"><span>17 yorum</span><span>Çözüldü: aks kafası</span></div>
+        </article>
+
+        <article class="ex" aria-label="Örnek gönderi: Tamirat">
+          <div class="ex-top"><span class="ex-car">Ford Focus 1.6 TDCi, 2014</span><span class="tag t-tamir">Tamirat · Triger seti</span></div>
+          <h3>Triger seti ve su pompası değişimi</h3>
+          <p>Özel serviste orijinal set taktırdım, işçilik dahil.</p>
+          <div class="cost"><span><strong>11.900 TL</strong></span><span>İzmir</span><span>148.000 km</span></div>
+          <div class="median">Bu araçta triger seti: 8 gönderide genelde <strong>12.400 TL</strong></div>
+        </article>
+
+        <article class="ex" aria-label="Örnek gönderi: Kaza işlemleri">
+          <div class="ex-top"><span class="ex-car">Toyota Corolla 1.5, 2022</span><span class="tag t-kaza">Kaza İşlemleri</span></div>
+          <h3>Karşı taraf kusurlu, değer kaybı nasıl alınır?</h3>
+          <p>Tutanak tamam, ekspertiz geldi. Değer kaybı için sigortaya mı başvurmalıyım?</p>
+          <div class="ex-foot"><span>23 yorum</span><span>Soru</span></div>
+        </article>
+
+        <article class="ex" aria-label="Örnek gönderi: Temizlik">
+          <div class="ex-top"><span class="ex-car">Hyundai i20, 2019</span><span class="tag t-temiz">Temizlik</span></div>
+          <h3>Koltuktaki kahve lekesi için ne işe yaradı?</h3>
+          <p>Kumaş koltuk. Üç ürün denedim, en iyisi buharlı temizlik oldu.</p>
+          <div class="cost"><span><strong>650 TL</strong></span><span>Ankara</span></div>
+        </article>
+
+        <article class="ex" aria-label="Örnek gönderi: Modifikasyon">
+          <div class="ex-top"><span class="ex-car">Honda Civic 1.6, 2017</span><span class="tag t-mod">Modifikasyon</span></div>
+          <h3>Muayeneden geçen LED far dönüşümü</h3>
+          <p>E işaretli onaylı set taktırdım, muayenede sorun çıkmadı. Ayarını mutlaka yaptırın.</p>
+          <div class="ex-foot"><span>11 yorum</span><span>40 beğeni</span></div>
+        </article>
+      </div>
+      <p class="ex-note">Bunlar uygulamanın nasıl göründüğünü anlatan örnek gönderiler; isimler ve tutarlar temsilîdir.</p>
+    </div>
+  </section>
+
   <section class="trust" aria-label="Güven">
     <div class="wrap">
       <div><b>Verin satılmaz</b><p>Bilgilerin reklam için satılmaz. Verilerimiz Avrupa Birliği'nde (Frankfurt) saklanır.</p></div>
@@ -226,7 +341,7 @@
     <div class="wrap">
       <div>
         <h2>İlk kullananlardan ol.</h2>
-        <p>Android test sürümüne katılmak ya da fikrini söylemek için bize yaz.</p>
+        <p>Android test sürümüne katılmak, iPhone sürümü çıkınca haber almak ya da fikrini söylemek için bize yaz.</p>
       </div>
       <a class="btn btn-navy" href="mailto:destek@kulupapp.com?subject=OtoKul%C3%BCp%20testine%20kat%C4%B1lmak%20istiyorum">destek@kulupapp.com</a>
     </div>
