@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1DQtuMck0LfE9IUfgCpN2Ky2UJGbdKGT2dHwY540hcg='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xoQF48nnjAxO+Kzy17dM1ZBz24sjBoedaADiIXFKkUY='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -84,6 +84,7 @@
   th { font-size: 12px; color: var(--muted); font-weight: 600; background: #FAFAFC; }
   tr:last-child td { border-bottom: 0; }
   td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  td .btn + .btn { margin-left: 6px; }
   .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
   .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
   .tile b { display: block; font-size: 26px; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
@@ -371,10 +372,12 @@ $('logout-btn').addEventListener('click', () => signOut());
 
 // ---------- Panel ----------
 let current = 'reports';
-function openApp() {
+let isOwner = false;
+async function openApp() {
   if (claims().aal !== 'aal2') return gateStep('login', 'İki adımlı doğrulama gerekli.');
   $('gate').hidden = true; $('app').hidden = false;
-  $('who').textContent = session.email || '';
+  isOwner = (await rpc('is_owner').catch(() => false)) === true;
+  $('who').textContent = (session.email || '') + (isOwner ? ' · Ana Yönetici' : '');
   show(location.hash.slice(1) || current);
 }
 for (const b of document.querySelectorAll('nav [data-tab]')) b.addEventListener('click', () => show(b.dataset.tab));
@@ -479,19 +482,20 @@ views.users = async () => {
     h('p', { class: 'lead' }, 'En yeni 100 kayıt. Aramak için yaz ve Enter\'a bas.'),
     h('div', { class: 'toolbar' }, search,
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Kullanıcı filtresi' },
-        f('all', 'Tümü'), f('reported', 'Şikâyet Edilen'), f('banned', 'Askıdakiler'))),
+        f('all', 'Tümü'), f('reported', 'Şikâyet Edilen'), f('banned', 'Askıdakiler'), f('admins', 'Yöneticiler'))),
+    isOwner ? h('p', { class: 'meta', style: 'margin:-6px 0 12px' }, 'Ana yönetici olarak yöneticilik verip geri alabilirsin. Yöneticiler şikâyetleri, kullanıcıları ve uygulama durumunu yönetir; kimseyi yönetici yapamaz.') : null,
     rows.length ? h('table', {},
       h('thead', {}, h('tr', {}, ['Kullanıcı', 'E-posta', 'Katılma', 'Son Hareket', 'Gönderi', 'Yorum', 'Açık Şikâyet', ''].map((t) => h('th', {}, t)))),
       h('tbody', {}, rows.map((u) => h('tr', {},
         h('td', {}, h('strong', {}, '@' + u.username), u.full_name ? h('div', { class: 'meta' }, u.full_name) : null,
-          u.is_admin ? h('span', { class: 'tag green' }, 'Yönetici') : null,
+          u.is_owner ? h('span', { class: 'tag green' }, 'Ana Yönetici') : u.is_admin ? h('span', { class: 'tag green' }, 'Yönetici') : null,
           u.banned_at ? h('span', { class: 'tag red' }, 'Askıda') : null),
         h('td', {}, u.email || '–'),
         h('td', {}, fmtDay(u.created_at)),
         h('td', {}, fmtDay(u.last_active)),
         h('td', { class: 'num' }, u.posts), h('td', { class: 'num' }, u.comments),
         h('td', { class: 'num' }, u.open_reports ? h('span', { class: 'tag red' }, u.open_reports) : '0'),
-        h('td', {}, u.is_admin ? null : u.banned_at
+        h('td', {}, adminButton(u), u.is_admin ? null : u.banned_at
           ? h('button', { class: 'btn', onclick: (e) => act(e.currentTarget,
               () => rpc('set_user_banned', { p_user: u.id, p_banned: false }), 'Askı kaldırıldı.') }, 'Askıyı Kaldır')
           : h('button', { class: 'btn ghost-danger', onclick: (e) => {
@@ -500,6 +504,20 @@ views.users = async () => {
             } }, 'Askıya Al'))))))
       : h('div', { class: 'empty' }, 'Kullanıcı bulunamadı.'));
 };
+
+// Yöneticilik verme / geri alma: yalnızca ana yönetici görür (sunucu da yalnızca ona izin verir).
+function adminButton(u) {
+  if (!isOwner || u.is_owner) return null;
+  if (u.is_admin) return h('button', { class: 'btn ghost-danger', onclick: (e) => {
+    if (!sure('@' + u.username + ' artık yönetici olmasın mı? Paneli ve yönetici ekranlarını kullanamaz.')) return;
+    act(e.currentTarget, () => rpc('admin_set_admin', { p_user: u.id, p_admin: false }), 'Yöneticilik kaldırıldı.');
+  } }, 'Yöneticiliği Kaldır');
+  if (u.banned_at) return null;
+  return h('button', { class: 'btn', onclick: (e) => {
+    if (!sure('@' + u.username + ' yönetici olsun mu? Şikâyetleri, kullanıcıları (askıya alma dahil) ve uygulama durumunu (bakım modu) yönetebilir; e-posta adreslerini görür. Panele ilk girişte iki adımlı doğrulama kurması gerekir.')) return;
+    act(e.currentTarget, () => rpc('admin_set_admin', { p_user: u.id, p_admin: true }), '@' + u.username + ' artık yönetici.');
+  } }, 'Yönetici Yap');
+}
 
 // ----- Yasaklı kelimeler -----
 views.words = async () => {
