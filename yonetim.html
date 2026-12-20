@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Grg2s7c8qXsGMPA/oXRLb5ZQHOzn6rx6BqBlxGzhJdc='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-1DQtuMck0LfE9IUfgCpN2Ky2UJGbdKGT2dHwY540hcg='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -320,9 +320,17 @@ async function afterPassword() {
   for (const f of user.factors || []) if (f.status !== 'verified') await auth('/factors/' + f.id, null, 'DELETE').catch(() => {});
   const enroll = await auth('/factors', { factor_type: 'totp', friendly_name: 'Yönetim Paneli ' + Date.now() });
   factorId = enroll.id;
-  $('qr').src = enroll.totp.qr_code;
+  $('qr').src = qrSrc(enroll.totp.qr_code);
   $('secret').textContent = enroll.totp.secret;
   gateStep('enroll');
+}
+
+// Supabase QR kodu "data:image/svg+xml;utf-8,<svg ...>" diye kodlanmamış gönderir;
+// içindeki # gibi karakterler adresi bozar. SVG'yi alıp düzgün kodla.
+function qrSrc(raw) {
+  const i = raw.indexOf('<svg');
+  if (i === -1) return raw;
+  return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(raw.slice(i));
 }
 
 async function verifyCode(code) {
