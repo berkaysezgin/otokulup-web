@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Grg2s7c8qXsGMPA/oXRLb5ZQHOzn6rx6BqBlxGzhJdc='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Yönetim · OtoKulüp</title>
+<style>
+  :root {
+    --navy: #0E1B3D; --navy-2: #14235A; --lime: #C6F432;
+    --bg: #F4F5F8; --surface: #fff; --line: #E3E5EB;
+    --text: #16161A; --muted: #6B6B76; --faint: #A3A3AD;
+    --red: #D93C41; --red-soft: #FDECEC; --orange: #C27803; --orange-soft: #FEF3E2;
+    --green: #1E8E50; --green-soft: #E6F6EC;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); }
+  button, input, textarea, select { font: inherit; color: inherit; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--navy-2); outline-offset: 2px; }
+  [hidden] { display: none !important; }
+
+  /* Giriş */
+  .gate { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--navy); }
+  .gate-card { width: 100%; max-width: 380px; background: var(--surface); border-radius: 16px; padding: 28px; }
+  .gate-card h1 { font-size: 20px; margin: 14px 0 4px; }
+  .gate-card p { margin: 0 0 18px; color: var(--muted); }
+  .gate-card label { display: block; font-weight: 600; margin: 12px 0 4px; }
+  .gate-card input { width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }
+  .gate-card .qr { display: block; width: 200px; height: 200px; margin: 6px auto 8px; }
+  .secret { font: 12px ui-monospace, Consolas, monospace; word-break: break-all; background: var(--bg);
+            padding: 8px 10px; border-radius: 8px; color: var(--muted); }
+  .logo { width: 40px; height: 40px; display: block; }
+
+  /* Düzen */
+  .app { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+  nav { background: var(--navy); color: #fff; padding: 20px 12px; display: flex; flex-direction: column; gap: 2px;
+        position: sticky; top: 0; height: 100vh; }
+  nav .brand { display: flex; align-items: center; gap: 10px; padding: 0 8px 18px; font-weight: 800; }
+  nav .brand small { display: block; font-weight: 500; color: #A9B1C7; font-size: 12px; }
+  nav button { text-align: left; background: none; border: 0; color: #C9CFE0; padding: 9px 12px; border-radius: 9px;
+               display: flex; justify-content: space-between; align-items: center; }
+  nav button:hover { background: var(--navy-2); color: #fff; }
+  nav button[aria-current="page"] { background: var(--lime); color: var(--navy); font-weight: 700; }
+  nav .count { font-size: 12px; background: var(--red); color: #fff; border-radius: 999px; padding: 0 7px; }
+  nav .spacer { flex: 1; }
+  nav .who { padding: 8px 12px; font-size: 12px; color: #A9B1C7; word-break: break-all; }
+  main { padding: 28px 32px 64px; max-width: 1100px; width: 100%; }
+  main h2 { font-size: 22px; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+
+  /* Ortak parçalar */
+  .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 9px; padding: 7px 12px; font-weight: 600; }
+  .btn:hover { border-color: var(--faint); }
+  .btn.primary { background: var(--navy); border-color: var(--navy); color: #fff; }
+  .btn.danger { background: var(--red); border-color: var(--red); color: #fff; }
+  .btn.ghost-danger { color: var(--red); }
+  .btn:disabled { opacity: .5; cursor: default; }
+  .gate-card .btn { width: 100%; padding: 11px; margin-top: 18px; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .toolbar { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+  .toolbar input[type=search], .toolbar input[type=text] { flex: 1; min-width: 200px; padding: 8px 12px;
+               border: 1px solid var(--line); border-radius: 9px; background: var(--surface); }
+  .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; background: var(--surface); }
+  .seg button { border: 0; background: none; padding: 7px 12px; }
+  .seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+  .list { display: flex; flex-direction: column; gap: 10px; }
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .card.closed { opacity: .6; }
+  .meta { color: var(--muted); font-size: 12px; }
+  .quote { margin: 8px 0 10px; padding: 8px 12px; background: var(--bg); border-radius: 8px; white-space: pre-wrap;
+           word-break: break-word; max-height: 140px; overflow: auto; }
+  .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
+         background: var(--bg); color: var(--muted); }
+  .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.green { background: var(--green-soft); color: var(--green); }
+  .tag.orange { background: var(--orange-soft); color: var(--orange); }
+  .empty { padding: 40px 0; text-align: center; color: var(--muted); }
+  table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+  th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-size: 12px; color: var(--muted); font-weight: 600; background: #FAFAFC; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; }
+  .tile { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+  .tile b { display: block; font-size: 26px; line-height: 1.2; margin: 2px 0; font-variant-numeric: tabular-nums; }
+  h3 { font-size: 15px; margin: 26px 0 10px; }
+  .bars { display: flex; align-items: flex-end; gap: 4px; height: 120px; background: var(--surface); border: 1px solid var(--line);
+          border-radius: 12px; padding: 14px; }
+  .bars div { flex: 1; background: var(--navy-2); border-radius: 3px 3px 0 0; min-height: 2px; position: relative; }
+  .bars div.zero { background: var(--line); }
+  .meter { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; margin-top: 6px; }
+  .meter span { display: block; height: 100%; background: var(--green); }
+  .meter.warn span { background: var(--orange); } .meter.bad span { background: var(--red); }
+  .alert { padding: 12px 14px; border-radius: 10px; margin-bottom: 16px; }
+  .alert.warn { background: var(--orange-soft); color: #7A4B00; }
+  .alert.bad { background: var(--red-soft); color: #8E1F23; }
+  .alert.ok { background: var(--green-soft); color: #145C35; }
+  .form { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px; max-width: 640px; }
+  .form label { display: block; font-weight: 600; margin: 14px 0 4px; }
+  .form label:first-child { margin-top: 0; }
+  .form textarea, .form input[type=number] { width: 100%; padding: 9px 12px; border: 1px solid var(--line); border-radius: 9px; }
+  .form .hint { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .switch { display: flex; gap: 10px; align-items: center; font-weight: 600; }
+  .switch input { width: 18px; height: 18px; }
+  .toast { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); background: var(--navy); color: #fff;
+           padding: 10px 16px; border-radius: 10px; box-shadow: 0 6px 24px rgba(14,27,61,.25); z-index: 9; max-width: 90vw; }
+  .toast.err { background: var(--red); }
+  .error { color: var(--red); margin-top: 10px; min-height: 1.5em; }
+  @media (max-width: 760px) {
+    .app { grid-template-columns: 1fr; }
+    nav { position: static; height: auto; flex-direction: row; flex-wrap: wrap; }
+    nav .brand, nav .spacer, nav .who { display: none; }
+    main { padding: 20px 16px 48px; }
+    table, thead, tbody, tr, td { display: block; } thead { display: none; }
+    td { border: 0; padding: 4px 12px; } tr { border-bottom: 1px solid var(--line); padding: 8px 0; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="logo" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#0E1B3D"/><polygon points="84,50 67,79.4 33,79.4 16,50 33,20.6 67,20.6" fill="#C6F432" stroke="#C6F432" stroke-width="7" stroke-linejoin="round"/><circle cx="50" cy="50" r="19" fill="#0E1B3D"/><circle cx="50" cy="50" r="12.5" fill="none" stroke="#C6F432" stroke-width="3.6"/><circle cx="50" cy="50" r="3.6" fill="#C6F432"/><path d="M37.5 50 H46.4 M53.6 50 H62.5 M50 53.6 V62.5" stroke="#C6F432" stroke-width="3.6" stroke-linecap="round"/></symbol>
+</svg>
+
+<!-- Giriş, iki adımlı doğrulama kurulumu ve doğrulama -->
+<div class="gate" id="gate">
+  <div class="gate-card">
+    <svg class="logo"><use href="#logo"/></svg>
+
+    <div id="step-login">
+      <h1>Yönetim Paneli</h1>
+      <p>Uygulamadaki yönetici hesabınla giriş yap.</p>
+      <label for="email">E-posta</label>
+      <input id="email" type="email" autocomplete="username">
+      <label for="password">Şifre</label>
+      <input id="password" type="password" autocomplete="current-password">
+      <button class="btn primary" id="login-btn">Giriş Yap</button>
+    </div>
+
+    <div id="step-enroll" hidden>
+      <h1>İki Adımlı Doğrulamayı Kur</h1>
+      <p>Panel yalnızca iki adımlı doğrulamayla açılır. Google Authenticator gibi bir uygulamayla kodu tara, sonra uygulamanın gösterdiği 6 haneli kodu yaz.</p>
+      <img class="qr" id="qr" alt="Doğrulama uygulaması için QR kod">
+      <div class="secret">Tarayamıyorsan bu anahtarı elle gir: <span id="secret"></span></div>
+      <label for="enroll-code">6 Haneli Kod</label>
+      <input id="enroll-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="btn primary" id="enroll-btn">Doğrula ve Kur</button>
+    </div>
+
+    <div id="step-mfa" hidden>
+      <h1>Doğrulama Kodu</h1>
+      <p>Doğrulama uygulamandaki 6 haneli kodu yaz.</p>
+      <label for="mfa-code">6 Haneli Kod</label>
+      <input id="mfa-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6">
+      <button class="btn primary" id="mfa-btn">Devam Et</button>
+    </div>
+
+    <div class="error" id="gate-error" role="alert"></div>
+  </div>
+</div>
+
+<div class="app" id="app" hidden>
+  <nav aria-label="Bölümler">
+    <div class="brand"><svg class="logo"><use href="#logo"/></svg><div>OtoKulüp<small>Yönetim</small></div></div>
+    <button data-tab="reports">Şikâyetler <span class="count" id="open-count" hidden></span></button>
+    <button data-tab="users">Kullanıcılar</button>
+    <button data-tab="words">Yasaklı Kelimeler</button>
+    <button data-tab="stats">İstatistikler</button>
+    <button data-tab="status">Uygulama Durumu</button>
+    <div class="spacer"></div>
+    <div class="who" id="who"></div>
+    <button id="logout-btn">Çıkış Yap</button>
+  </nav>
+  <main id="main"></main>
+</div>
+
+<div class="toast" id="toast" role="status" hidden></div>
+
+<script>
+(() => {
+'use strict';
+
+const SUPABASE_URL = 'https://ipzvgusbspqmvjiibfmj.supabase.co';
+const ANON_KEY = 'sb_publishable_xkVwuWTs5lKjNDkguKZnVw_KtwdEIxi';
+const APP_BUILD = 1; // lib/core/config/app_version.dart
+const REASONS = {
+  spam: 'Spam ya da reklam', hakaret: 'Hakaret, taciz ya da nefret söylemi',
+  uygunsuz_icerik: 'Uygunsuz içerik', yaniltici: 'Yanıltıcı ya da tehlikeli bilgi', diger: 'Diğer',
+};
+const TARGETS = { post: 'Gönderi', comment: 'Yorum', user: 'Kullanıcı', community: 'Topluluk' };
+
+// ---------- Küçük yardımcılar ----------
+const $ = (id) => document.getElementById(id);
+// Kullanıcı içeriği HER ZAMAN textContent ile yazılır; HTML olarak basılmaz.
+function h(tag, attrs, ...kids) {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  for (const kid of kids.flat()) {
+    if (kid == null || kid === false) continue;
+    el.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
+  }
+  return el;
+}
+const fmtDate = (s) => s ? new Date(s).toLocaleString('tr-TR', { dateStyle: 'medium', timeStyle: 'short' }) : '–';
+const fmtDay = (s) => s ? new Date(s).toLocaleDateString('tr-TR', { day: 'numeric', month: 'short' }) : '–';
+const mb = (b) => { const v = b / 1048576; return (v < 10 ? v.toFixed(1) : Math.round(v)) + ' MB'; };
+const pct = (v) => v == null ? '–' : '%' + Math.round(v * 100);
+
+let toastTimer;
+function toast(msg, isErr) {
+  const t = $('toast');
+  t.textContent = msg; t.className = 'toast' + (isErr ? ' err' : ''); t.hidden = false;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 3500);
+}
+
+// ---------- Oturum (yalnızca bu sekmede; sekme kapanınca biter) ----------
+let session = null;
+try { session = JSON.parse(sessionStorage.getItem('otk_admin') || 'null'); } catch { session = null; }
+function saveSession(s) {
+  session = s ? { access_token: s.access_token, refresh_token: s.refresh_token,
+                  expires_at: s.expires_at || Math.floor(Date.now() / 1000) + (s.expires_in || 3600),
+                  email: s.user?.email || session?.email } : null;
+  if (session) sessionStorage.setItem('otk_admin', JSON.stringify(session));
+  else sessionStorage.removeItem('otk_admin');
+}
+function claims() {
+  try { return JSON.parse(atob(session.access_token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))); }
+  catch { return {}; }
+}
+
+class ApiError extends Error {}
+async function auth(path, body, method = 'POST') {
+  const r = await fetch(SUPABASE_URL + '/auth/v1' + path, {
+    method, headers: { apikey: ANON_KEY, 'Content-Type': 'application/json',
+      ...(session ? { Authorization: 'Bearer ' + session.access_token } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new ApiError(authMessage(data));
+  return data;
+}
+function authMessage(d) {
+  const m = (d.msg || d.message || d.error_description || d.error || '').toString();
+  if (/invalid login credentials/i.test(m)) return 'E-posta ya da şifre yanlış.';
+  if (/email not confirmed/i.test(m)) return 'E-posta adresi henüz onaylanmamış.';
+  if (/invalid totp|invalid code|expired/i.test(m)) return 'Kod yanlış ya da süresi dolmuş. Yeni kodu dene.';
+  if (/rate limit|too many/i.test(m)) return 'Çok fazla deneme. Birkaç dakika sonra tekrar dene.';
+  return m || 'Bir şeyler ters gitti. Tekrar dene.';
+}
+
+async function refreshIfNeeded() {
+  if (!session) throw new ApiError('Oturum yok');
+  if (session.expires_at - 60 > Date.now() / 1000) return;
+  try {
+    const s = await fetch(SUPABASE_URL + '/auth/v1/token?grant_type=refresh_token', {
+      method: 'POST', headers: { apikey: ANON_KEY, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ refresh_token: session.refresh_token }),
+    }).then((r) => r.ok ? r.json() : Promise.reject(r));
+    saveSession(s);
+  } catch { signOut('Oturumun sona erdi. Tekrar giriş yap.'); throw new ApiError('Oturum sona erdi'); }
+}
+
+// Veritabanı istekleri (REST). Yetki kontrolü sunucuda: yönetici değilsen hiçbiri çalışmaz.
+async function api(path, { method = 'GET', body, prefer } = {}) {
+  await refreshIfNeeded();
+  const r = await fetch(SUPABASE_URL + '/rest/v1' + path, {
+    method, headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token,
+      'Content-Type': 'application/json', ...(prefer ? { Prefer: prefer } : {}) },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+  if (r.status === 401) { signOut('Oturumun sona erdi. Tekrar giriş yap.'); throw new ApiError('Oturum sona erdi'); }
+  const text = await r.text();
+  const data = text ? JSON.parse(text) : null;
+  if (!r.ok) throw new ApiError(data?.message || 'İşlem yapılamadı.');
+  return data;
+}
+const rpc = (fn, args) => api('/rpc/' + fn, { method: 'POST', body: args || {} });
+async function removeFiles(bucket, paths) {
+  if (!paths.length) return;
+  await refreshIfNeeded();
+  await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
+    method: 'DELETE', headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token,
+      'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths }),
+  });
+}
+
+// ---------- Giriş akışı ----------
+function gateStep(step, err) {
+  $('gate').hidden = false; $('app').hidden = true;
+  for (const s of ['login', 'enroll', 'mfa']) $('step-' + s).hidden = s !== step;
+  $('gate-error').textContent = err || '';
+  const focus = { login: 'email', enroll: 'enroll-code', mfa: 'mfa-code' }[step];
+  setTimeout(() => $(focus).focus(), 0);
+}
+function busy(btn, on) { btn.disabled = on; }
+
+let factorId = null;
+async function afterPassword() {
+  // Yönetici mi? (Sunucu söyler.)
+  const isAdmin = await rpc('is_admin');
+  if (isAdmin !== true) {
+    await auth('/logout').catch(() => {});
+    saveSession(null);
+    return gateStep('login', 'Bu hesap yönetici değil.');
+  }
+  const user = await auth('/user', null, 'GET');
+  const totp = (user.factors || []).find((f) => f.factor_type === 'totp' && f.status === 'verified');
+  if (claims().aal === 'aal2') return openApp();
+  if (totp) { factorId = totp.id; return gateStep('mfa'); }
+  // İlk kez: iki adımlı doğrulamayı kur. Yarım kalmış eski kurulumları temizle.
+  for (const f of user.factors || []) if (f.status !== 'verified') await auth('/factors/' + f.id, null, 'DELETE').catch(() => {});
+  const enroll = await auth('/factors', { factor_type: 'totp', friendly_name: 'Yönetim Paneli ' + Date.now() });
+  factorId = enroll.id;
+  $('qr').src = enroll.totp.qr_code;
+  $('secret').textContent = enroll.totp.secret;
+  gateStep('enroll');
+}
+
+async function verifyCode(code) {
+  if (!/^\d{6}$/.test(code)) throw new ApiError('6 haneli kodu yaz.');
+  const ch = await auth(`/factors/${factorId}/challenge`, {});
+  const s = await auth(`/factors/${factorId}/verify`, { challenge_id: ch.id, code });
+  saveSession(s);
+}
+
+$('login-btn').addEventListener('click', async (e) => {
+  const btn = e.currentTarget; busy(btn, true); $('gate-error').textContent = '';
+  try {
+    const s = await auth('/token?grant_type=password', { email: $('email').value.trim(), password: $('password').value });
+    $('password').value = '';
+    saveSession(s);
+    await afterPassword();
+  } catch (err) { $('gate-error').textContent = err.message; }
+  finally { busy(btn, false); }
+});
+$('password').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('login-btn').click(); });
+$('email').addEventListener('keydown', (e) => { if (e.key === 'Enter') $('password').focus(); });
+for (const [input, btn] of [['enroll-code', 'enroll-btn'], ['mfa-code', 'mfa-btn']]) {
+  $(input).addEventListener('keydown', (e) => { if (e.key === 'Enter') $(btn).click(); });
+  $(btn).addEventListener('click', async (e) => {
+    const b = e.currentTarget; busy(b, true); $('gate-error').textContent = '';
+    try { await verifyCode($(input).value.trim()); $(input).value = ''; openApp(); }
+    catch (err) { $('gate-error').textContent = err.message; }
+    finally { busy(b, false); }
+  });
+}
+
+function signOut(msg) {
+  if (session) auth('/logout').catch(() => {});
+  saveSession(null);
+  gateStep('login', msg);
+}
+$('logout-btn').addEventListener('click', () => signOut());
+
+// ---------- Panel ----------
+let current = 'reports';
+function openApp() {
+  if (claims().aal !== 'aal2') return gateStep('login', 'İki adımlı doğrulama gerekli.');
+  $('gate').hidden = true; $('app').hidden = false;
+  $('who').textContent = session.email || '';
+  show(location.hash.slice(1) || current);
+}
+for (const b of document.querySelectorAll('nav [data-tab]')) b.addEventListener('click', () => show(b.dataset.tab));
+window.addEventListener('hashchange', () => { if (!$('app').hidden) show(location.hash.slice(1)); });
+
+const views = {};
+async function show(tab) {
+  if (!views[tab]) tab = 'reports';
+  current = tab;
+  if (location.hash.slice(1) !== tab) history.replaceState(null, '', '#' + tab);
+  for (const b of document.querySelectorAll('nav [data-tab]')) {
+    if (b.dataset.tab === tab) b.setAttribute('aria-current', 'page');
+    else b.removeAttribute('aria-current');
+  }
+  const main = $('main');
+  main.replaceChildren(h('p', { class: 'lead' }, 'Yükleniyor…'));
+  try { main.replaceChildren(await views[tab]()); }
+  catch (err) {
+    if (err.message === 'Oturum sona erdi') return;
+    main.replaceChildren(h('div', { class: 'alert bad' }, 'Yüklenemedi: ' + err.message),
+      h('button', { class: 'btn', onclick: () => show(tab) }, 'Tekrar Dene'));
+  }
+  updateOpenCount();
+}
+async function updateOpenCount() {
+  try {
+    const rows = await api('/reports?select=id&status=eq.acik&limit=100');
+    const c = $('open-count'); c.hidden = !rows.length; c.textContent = rows.length;
+  } catch { /* sayaç önemli değil */ }
+}
+
+// Onay penceresi (tarayıcının kendi confirm'ü).
+const sure = (msg) => window.confirm(msg);
+async function act(btn, fn, done) {
+  btn.disabled = true;
+  try { await fn(); toast(done); await show(current); }
+  catch (err) { toast(err.message, true); btn.disabled = false; }
+}
+
+// ----- Şikâyetler -----
+let reportFilter = 'acik';
+views.reports = async () => {
+  const q = reportFilter === 'acik' ? '&status=eq.acik' : '';
+  const rows = await api('/report_feed?select=*' + q + '&order=status.asc,created_at.desc&limit=200');
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Şikâyet filtresi' },
+    h('button', { 'aria-pressed': String(reportFilter === 'acik'), onclick: () => { reportFilter = 'acik'; show('reports'); } }, 'Açık'),
+    h('button', { 'aria-pressed': String(reportFilter === 'hepsi'), onclick: () => { reportFilter = 'hepsi'; show('reports'); } }, 'Tümü'));
+  return h('section', {},
+    h('h2', {}, 'Şikâyetler'),
+    h('p', { class: 'lead' }, 'Şikâyetler 24 saat içinde incelenmeli (Kullanım Koşulları).'),
+    h('div', { class: 'toolbar' }, seg),
+    rows.length ? h('div', { class: 'list' }, rows.map(reportCard))
+      : h('div', { class: 'empty' }, reportFilter === 'acik' ? 'Bekleyen şikâyet yok.' : 'Hiç şikâyet yok.'));
+};
+function reportCard(r) {
+  const open = r.status === 'acik';
+  const removable = open && (r.target_type === 'post' || r.target_type === 'comment');
+  const status = { acik: ['Açık', 'red'], kapatildi: ['İçerik kaldırıldı', 'green'], incelendi: ['Sorun yok', ''] }[r.status] || [r.status, ''];
+  return h('article', { class: 'card' + (open ? '' : ' closed') },
+    h('div', { class: 'row' },
+      h('span', { class: 'tag ' + status[1] }, status[0]),
+      h('strong', {}, TARGETS[r.target_type] || r.target_type),
+      h('span', { class: 'meta' }, '· ' + (REASONS[r.reason] || r.reason) + ' · @' + (r.reporter_username || 'silinmiş hesap') + ' · ' + fmtDate(r.created_at))),
+    h('div', { class: 'quote' }, r.preview ?? 'İçerik artık yok (silinmiş).'),
+    r.details ? h('div', { class: 'meta' }, 'Şikâyet notu: ', r.details) : null,
+    open ? h('div', { class: 'row', style: 'margin-top:10px' },
+      removable ? h('button', { class: 'btn danger', onclick: (e) => {
+        if (!sure(`${TARGETS[r.target_type]} herkes için kalıcı olarak silinecek. Emin misin?`)) return;
+        act(e.currentTarget, () => removeContent(r), 'İçerik kaldırıldı.');
+      } }, 'İçeriği Kaldır') : null,
+      h('button', { class: 'btn', onclick: (e) => act(e.currentTarget,
+        () => api('/reports?id=eq.' + r.id, { method: 'PATCH', body: { status: 'incelendi' } }), 'Şikâyet kapatıldı.') }, 'Sorun Yok'),
+      r.target_user_id ? h('button', { class: 'btn ghost-danger', onclick: (e) => {
+        if (!sure('Bu kullanıcının hesabı askıya alınsın mı? Gönderi ve yorumları gizlenir, yeni içerik paylaşamaz.')) return;
+        act(e.currentTarget, () => rpc('set_user_banned', { p_user: r.target_user_id, p_banned: true }), 'Hesap askıya alındı.');
+      } }, 'Kullanıcıyı Askıya Al') : null,
+      r.post_id ? h('a', { class: 'btn', href: 'gonderi.html?g=' + encodeURIComponent(r.post_id), target: '_blank', rel: 'noopener' }, 'Gönderiyi Aç') : null,
+    ) : null);
+}
+async function removeContent(r) {
+  let paths = [];
+  try { paths = (await rpc('admin_delete_content', { p_type: r.target_type, p_id: r.target_id })) || []; }
+  catch (err) { if (!/bulunamadı/.test(err.message)) throw err; }
+  // Uygulamadaki gibi: "post-audio:" önekli yollar ses, diğerleri fotoğraf; ilk fotoğrafın küçük kopyası da.
+  const images = paths.filter((p) => !p.startsWith('post-audio:'));
+  if (images.length) images.push(images[0].replace(/\.\w+$/, '_t.jpg'));
+  const audio = paths.filter((p) => p.startsWith('post-audio:')).map((p) => p.slice('post-audio:'.length));
+  await removeFiles('post-images', images).catch(() => {});
+  await removeFiles('post-audio', audio).catch(() => {});
+  await api('/reports?target_id=eq.' + r.target_id + '&status=eq.acik', { method: 'PATCH', body: { status: 'kapatildi' } });
+}
+
+// ----- Kullanıcılar -----
+let userQuery = '', userFilter = 'all';
+views.users = async () => {
+  const rows = await rpc('admin_users', { p_query: userQuery || null, p_filter: userFilter });
+  const search = h('input', { type: 'search', placeholder: 'Kullanıcı adı, ad ya da e-posta', value: userQuery, 'aria-label': 'Kullanıcı ara' });
+  search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { userQuery = search.value.trim(); show('users'); } });
+  const f = (key, label) => h('button', { 'aria-pressed': String(userFilter === key), onclick: () => { userFilter = key; userQuery = search.value.trim(); show('users'); } }, label);
+  return h('section', {},
+    h('h2', {}, 'Kullanıcılar'),
+    h('p', { class: 'lead' }, 'En yeni 100 kayıt. Aramak için yaz ve Enter\'a bas.'),
+    h('div', { class: 'toolbar' }, search,
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Kullanıcı filtresi' },
+        f('all', 'Tümü'), f('reported', 'Şikâyet Edilen'), f('banned', 'Askıdakiler'))),
+    rows.length ? h('table', {},
+      h('thead', {}, h('tr', {}, ['Kullanıcı', 'E-posta', 'Katılma', 'Son Hareket', 'Gönderi', 'Yorum', 'Açık Şikâyet', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, rows.map((u) => h('tr', {},
+        h('td', {}, h('strong', {}, '@' + u.username), u.full_name ? h('div', { class: 'meta' }, u.full_name) : null,
+          u.is_admin ? h('span', { class: 'tag green' }, 'Yönetici') : null,
+          u.banned_at ? h('span', { class: 'tag red' }, 'Askıda') : null),
+        h('td', {}, u.email || '–'),
+        h('td', {}, fmtDay(u.created_at)),
+        h('td', {}, fmtDay(u.last_active)),
+        h('td', { class: 'num' }, u.posts), h('td', { class: 'num' }, u.comments),
+        h('td', { class: 'num' }, u.open_reports ? h('span', { class: 'tag red' }, u.open_reports) : '0'),
+        h('td', {}, u.is_admin ? null : u.banned_at
+          ? h('button', { class: 'btn', onclick: (e) => act(e.currentTarget,
+              () => rpc('set_user_banned', { p_user: u.id, p_banned: false }), 'Askı kaldırıldı.') }, 'Askıyı Kaldır')
+          : h('button', { class: 'btn ghost-danger', onclick: (e) => {
+              if (!sure('@' + u.username + ' askıya alınsın mı? Gönderi ve yorumları gizlenir, yeni içerik paylaşamaz.')) return;
+              act(e.currentTarget, () => rpc('set_user_banned', { p_user: u.id, p_banned: true }), 'Hesap askıya alındı.');
+            } }, 'Askıya Al'))))))
+      : h('div', { class: 'empty' }, 'Kullanıcı bulunamadı.'));
+};
+
+// ----- Yasaklı kelimeler -----
+views.words = async () => {
+  const rows = await api('/banned_words?select=word,prefix&order=word');
+  const input = h('input', { type: 'text', placeholder: 'Yeni kelime', 'aria-label': 'Yeni yasaklı kelime', maxlength: '40' });
+  const prefix = h('input', { type: 'checkbox', id: 'prefix' });
+  const add = h('button', { class: 'btn primary', onclick: (e) => {
+    const w = input.value.trim(); if (!w) return input.focus();
+    act(e.currentTarget, () => rpc('add_banned_word', { p_word: w, p_prefix: prefix.checked }), '"' + w + '" eklendi.');
+  } }, 'Ekle');
+  input.addEventListener('keydown', (e) => { if (e.key === 'Enter') add.click(); });
+  return h('section', {},
+    h('h2', {}, 'Yasaklı Kelimeler'),
+    h('p', { class: 'lead' }, 'Gönderi ve yorumlarda yıldızlanır. "Ekli hâlleri" işaretliyse kelimeyle başlayan her söz yakalanır (en az 4 harf).'),
+    h('div', { class: 'toolbar' }, input, h('label', { class: 'switch', for: 'prefix' }, prefix, 'Ekli hâlleri'), add),
+    rows.length ? h('table', {},
+      h('thead', {}, h('tr', {}, h('th', {}, 'Kelime'), h('th', {}, 'Ekli Hâlleri'), h('th', {}, ''))),
+      h('tbody', {}, rows.map((w) => h('tr', {},
+        h('td', {}, w.word), h('td', {}, w.prefix ? 'Evet' : 'Hayır'),
+        h('td', {}, h('button', { class: 'btn ghost-danger', onclick: (e) => act(e.currentTarget,
+          () => api('/banned_words?word=eq.' + encodeURIComponent(w.word), { method: 'DELETE' }), '"' + w.word + '" kaldırıldı.') }, 'Kaldır'))))))
+      : h('div', { class: 'empty' }, 'Liste boş.'));
+};
+
+// ----- İstatistikler -----
+views.stats = async () => {
+  const s = await rpc('admin_stats');
+  const tile = (label, value, sub) => h('div', { class: 'tile' }, h('span', { class: 'meta' }, label), h('b', {}, value), sub ? h('span', { class: 'meta' }, sub) : null);
+  const max = Math.max(1, ...s.daily.map((d) => d.posts + d.comments));
+  const usage = (label, used, limit) => {
+    const r = limit ? used / limit : 0;
+    return h('div', { class: 'tile' }, h('span', { class: 'meta' }, label),
+      h('b', {}, pct(r)), h('span', { class: 'meta' }, mb(used) + ' / ' + mb(limit)),
+      h('div', { class: 'meter' + (r >= 0.9 ? ' bad' : r >= 0.8 ? ' warn' : '') }, h('span', { style: 'width:' + Math.min(100, r * 100).toFixed(1) + '%' })));
+  };
+  const maxUsage = Math.max(s.db_bytes / s.db_limit, s.storage_bytes / s.storage_limit);
+  return h('section', {},
+    h('h2', {}, 'İstatistikler'),
+    h('p', { class: 'lead' }, 'Aktif: gönderi, yorum, beğeni, kaydetme ya da "Bende de Var" yapan. Geri dönen: 7–30 gün önce aktif olup bu hafta da gelen.'),
+    maxUsage >= 0.8 ? h('div', { class: 'alert ' + (maxUsage >= 0.9 ? 'bad' : 'warn') },
+      `Ücretsiz planın ${pct(maxUsage)}'i dolu. Dolarsa uygulama yeni kayıt yazamaz; Pro plana geçmeyi düşün.`) : null,
+    h('h3', {}, 'Kullanıcılar'),
+    h('div', { class: 'tiles' },
+      tile('Toplam', s.users_total, `7 günde +${s.users_new_7d}, 30 günde +${s.users_new_30d}`),
+      tile('Bugün Aktif', s.active_1d), tile('7 Günde Aktif', s.active_7d), tile('30 Günde Aktif', s.active_30d),
+      tile('Geri Dönen', s.prev_active ? pct(s.returning_7d / s.prev_active) : '–',
+        s.prev_active ? `${s.returning_7d} / ${s.prev_active} kişi` : 'Henüz karşılaştırma yok')),
+    h('h3', {}, 'İçerik'),
+    h('div', { class: 'tiles' },
+      tile('Toplam Gönderi', s.posts_total), tile('7 Günde Gönderi', s.posts_7d, s.comments_7d + ' yorum'),
+      tile('Çözülen Soru', s.questions_total ? pct(s.questions_solved / s.questions_total) : '–', `${s.questions_solved} / ${s.questions_total}`),
+      tile('Cevap Bekleyen', s.questions_unanswered, 'hiç yorum almamış soru')),
+    h('h3', {}, 'Son 14 Gün (Gönderi + Yorum)'),
+    h('div', { class: 'bars', role: 'img', 'aria-label': 'Son 14 günün gönderi ve yorum sayıları' },
+      s.daily.map((d) => { const v = d.posts + d.comments;
+        return h('div', { class: v ? '' : 'zero', style: 'height:' + Math.max(2, (v / max) * 100) + '%',
+          title: `${fmtDay(d.d)}: ${d.posts} gönderi, ${d.comments} yorum, ${d.signups} yeni üye` }); })),
+    s.top_communities.length ? [h('h3', {}, 'En Hareketli Topluluklar (30 Gün)'),
+      h('table', {}, h('tbody', {}, s.top_communities.map((c) => h('tr', {}, h('td', {}, c.name), h('td', { class: 'num' }, c.posts + ' gönderi')))))] : null,
+    h('h3', {}, 'Kapasite (Ücretsiz Plan)'),
+    h('div', { class: 'tiles' }, usage('Veritabanı', s.db_bytes, s.db_limit), usage('Fotoğraf ve Ses', s.storage_bytes, s.storage_limit)));
+};
+
+// ----- Uygulama durumu -----
+views.status = async () => {
+  const [c] = await api('/app_config?select=maintenance,maintenance_message,min_build,updated_at&id=eq.1');
+  const m = h('input', { type: 'checkbox', id: 'maint' }); m.checked = c.maintenance;
+  const msg = h('textarea', { id: 'maint-msg', rows: '3', maxlength: '300', placeholder: 'Boş bırakırsan: "OtoKulüp\'ü daha iyi hâle getirmek için kısa bir çalışma yapıyoruz. Birazdan tekrar dene."' });
+  msg.value = c.maintenance_message || '';
+  const build = h('input', { type: 'number', id: 'min-build', min: '0', step: '1', value: String(c.min_build) });
+  const save = h('button', { class: 'btn primary', style: 'margin-top:16px', onclick: (e) => {
+    const mb2 = Number(build.value);
+    if (!Number.isInteger(mb2) || mb2 < 0) return toast('Sürüm numarası 0 ya da daha büyük bir tam sayı olmalı.', true);
+    if (mb2 > APP_BUILD && !sure(`En düşük sürüm ${mb2} olursa ${mb2}'den eski bütün uygulamalar "Yeni Sürüm Hazır" ekranında kalır. Mağazada ${mb2} ya da daha yeni sürüm yayında mı?`)) return;
+    if (m.checked && !c.maintenance && !sure('Bakım modu açılınca uygulamayı kimse kullanamaz (yaklaşık 30 saniye içinde). Devam edilsin mi?')) return;
+    act(e.currentTarget, () => rpc('admin_set_app_config', { p_maintenance: m.checked, p_message: msg.value, p_min_build: mb2 }), 'Kaydedildi.');
+  } }, 'Kaydet');
+  return h('section', {},
+    h('h2', {}, 'Uygulama Durumu'),
+    h('p', { class: 'lead' }, 'Son değişiklik: ' + fmtDate(c.updated_at)),
+    h('div', { class: 'alert ' + (c.maintenance ? 'bad' : 'ok') }, c.maintenance
+      ? 'Bakım modu AÇIK: kullanıcılar uygulamayı kullanamıyor.' : 'Uygulama açık ve kullanılabilir.'),
+    h('div', { class: 'form' },
+      h('label', { class: 'switch', for: 'maint' }, m, 'Bakım Modu'),
+      h('div', { class: 'hint' }, 'Açıkken herkes "Kısa Bir Bakımdayız" ekranını görür. Kapatınca uygulama kendiliğinden açılır.'),
+      h('label', { for: 'maint-msg' }, 'Bakım Mesajı (İsteğe Bağlı)'), msg,
+      h('label', { for: 'min-build' }, 'En Düşük Sürüm'), build,
+      h('div', { class: 'hint' }, `Mağazadaki son sürüm şu an ${APP_BUILD} (pubspec.yaml'daki +${APP_BUILD}). Bundan eski sürümler "Yeni Sürüm Hazır" ekranında durur. 0 = kimse zorlanmaz.`),
+      save));
+};
+
+// ---------- Başlangıç ----------
+(async () => {
+  if (!session) return gateStep('login');
+  try {
+    await refreshIfNeeded();
+    if (claims().aal === 'aal2' && (await rpc('is_admin')) === true) return openApp();
+    await afterPassword();
+  } catch { gateStep('login'); }
+})();
+})();
+</script>
+</body>
+</html>
