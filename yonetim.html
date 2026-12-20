@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qY6Lleq55qzuVnHv+q8PcEW1PpjotAS8g1iBLNRc4kY='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-60Wn/uI/biNTaIUhaZA7iaya89ZvR+OwDVXFJY7xOys='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -172,7 +172,7 @@
     <button data-tab="users">Kullanıcılar</button>
     <button data-tab="words">Yasaklı Kelimeler</button>
     <button data-tab="stats">İstatistikler</button>
-    <button data-tab="status">Uygulama Durumu</button>
+    <button data-tab="status" hidden>Uygulama Durumu</button>
     <div class="spacer"></div>
     <div class="who" id="who"></div>
     <button id="logout-btn">Çıkış Yap</button>
@@ -379,6 +379,9 @@ async function openApp() {
   $('gate').hidden = true; $('app').hidden = false;
   isOwner = (await rpc('is_owner').catch(() => false)) === true;
   $('who').textContent = (session.email || '') + (isOwner ? ' · Ana Yönetici' : '');
+  // Uygulama Durumu (bakım modu, zorunlu güncelleme) yalnızca ana yöneticide; sunucu da böyle (s48).
+  document.querySelector('nav [data-tab=status]').hidden = !isOwner;
+  if (!isOwner) delete views.status;
   show(location.hash.slice(1) || current);
 }
 for (const b of document.querySelectorAll('nav [data-tab]')) b.addEventListener('click', () => show(b.dataset.tab));
@@ -518,7 +521,7 @@ views.users = async () => {
     h('div', { class: 'toolbar' }, search,
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Kullanıcı filtresi' },
         f('all', 'Tümü'), f('reported', 'Şikâyet Edilen'), f('banned', 'Askıdakiler'), f('admins', 'Yöneticiler'))),
-    isOwner ? h('p', { class: 'meta', style: 'margin:-6px 0 12px' }, 'Ana yönetici olarak yöneticilik verip geri alabilirsin. Yöneticiler şikâyetleri, kullanıcıları ve uygulama durumunu yönetir; kimseyi yönetici yapamaz.') : null,
+    isOwner ? h('p', { class: 'meta', style: 'margin:-6px 0 12px' }, 'Ana yönetici olarak yöneticilik verip geri alabilirsin. Yöneticiler şikâyetleri, kullanıcıları, yasaklı kelimeleri ve geri bildirimleri yönetir; uygulama durumunu değiştiremez, kimseyi yönetici yapamaz.') : null,
     rows.length ? h('table', {},
       h('thead', {}, h('tr', {}, ['Kullanıcı', 'E-posta', 'Katılma', 'Son Hareket', 'Gönderi', 'Yorum', 'Açık Şikâyet', ''].map((t) => h('th', {}, t)))),
       h('tbody', {}, rows.map((u) => h('tr', {},
@@ -549,7 +552,7 @@ function adminButton(u) {
   } }, 'Yöneticiliği Kaldır');
   if (u.banned_at) return null;
   return h('button', { class: 'btn', onclick: (e) => {
-    if (!sure('@' + u.username + ' yönetici olsun mu? Şikâyetleri, kullanıcıları (askıya alma dahil) ve uygulama durumunu (bakım modu) yönetebilir; e-posta adreslerini görür. Panele ilk girişte iki adımlı doğrulama kurması gerekir.')) return;
+    if (!sure('@' + u.username + ' yönetici olsun mu? Şikâyetleri, kullanıcıları (askıya alma dahil), yasaklı kelimeleri ve geri bildirimleri yönetebilir; e-posta adreslerini görür. Uygulama durumunu (bakım modu) değiştiremez. Panele ilk girişte iki adımlı doğrulama kurması gerekir.')) return;
     act(e.currentTarget, () => rpc('admin_set_admin', { p_user: u.id, p_admin: true }), '@' + u.username + ' artık yönetici.');
   } }, 'Yönetici Yap');
 }
