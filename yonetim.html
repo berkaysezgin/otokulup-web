@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yN/NYWGGkpywmTNUE5kuHGJ3dIczd9gpZWqPbGdAcy8='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-qY6Lleq55qzuVnHv+q8PcEW1PpjotAS8g1iBLNRc4kY='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -307,8 +307,8 @@ function busy(btn, on) { btn.disabled = on; }
 
 let factorId = null;
 async function afterPassword() {
-  // Yönetici mi? (Sunucu söyler.)
-  const isAdmin = await rpc('is_admin');
+  // Yönetici hesabı mı? (Sunucu söyler. Yetki ise yalnızca kod doğrulanınca gelir.)
+  const isAdmin = await rpc('is_admin_account');
   if (isAdmin !== true) {
     await auth('/logout').catch(() => {});
     saveSession(null);
