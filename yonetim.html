@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xoQF48nnjAxO+Kzy17dM1ZBz24sjBoedaADiIXFKkUY='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-yN/NYWGGkpywmTNUE5kuHGJ3dIczd9gpZWqPbGdAcy8='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -168,6 +168,7 @@
   <nav aria-label="Bölümler">
     <div class="brand"><svg class="logo"><use href="#logo"/></svg><div>OtoKulüp<small>Yönetim</small></div></div>
     <button data-tab="reports">Şikâyetler <span class="count" id="open-count" hidden></span></button>
+    <button data-tab="feedback">Geri Bildirimler <span class="count" id="fb-count" hidden></span></button>
     <button data-tab="users">Kullanıcılar</button>
     <button data-tab="words">Yasaklı Kelimeler</button>
     <button data-tab="stats">İstatistikler</button>
@@ -407,6 +408,10 @@ async function updateOpenCount() {
     const rows = await api('/reports?select=id&status=eq.acik&limit=100');
     const c = $('open-count'); c.hidden = !rows.length; c.textContent = rows.length;
   } catch { /* sayaç önemli değil */ }
+  try {
+    const fb = await api('/feedback?select=id&status=eq.yeni&limit=100');
+    const c = $('fb-count'); c.hidden = !fb.length; c.textContent = fb.length;
+  } catch { /* sayaç önemli değil */ }
 }
 
 // Onay penceresi (tarayıcının kendi confirm'ü).
@@ -468,6 +473,36 @@ async function removeContent(r) {
   await removeFiles('post-images', images).catch(() => {});
   await removeFiles('post-audio', audio).catch(() => {});
   await api('/reports?target_id=eq.' + r.target_id + '&status=eq.acik', { method: 'PATCH', body: { status: 'kapatildi' } });
+}
+
+// ----- Geri bildirimler -----
+const FB_KINDS = { hata: ['Hata', 'red'], oneri: ['Öneri', 'green'], diger: ['Diğer', ''] };
+let fbFilter = 'yeni';
+views.feedback = async () => {
+  const q = fbFilter === 'yeni' ? '&status=eq.yeni' : '';
+  const rows = await api('/feedback_feed?select=*' + q + '&order=created_at.desc&limit=200');
+  const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Geri bildirim filtresi' },
+    h('button', { 'aria-pressed': String(fbFilter === 'yeni'), onclick: () => { fbFilter = 'yeni'; show('feedback'); } }, 'Yeni'),
+    h('button', { 'aria-pressed': String(fbFilter === 'hepsi'), onclick: () => { fbFilter = 'hepsi'; show('feedback'); } }, 'Tümü'));
+  return h('section', {},
+    h('h2', {}, 'Geri Bildirimler'),
+    h('p', { class: 'lead' }, 'Uygulamadaki "Geri Bildirim Gönder" ekranından gelenler. Sürüm ve cihaz otomatik eklenir.'),
+    h('div', { class: 'toolbar' }, seg),
+    rows.length ? h('div', { class: 'list' }, rows.map(feedbackCard))
+      : h('div', { class: 'empty' }, fbFilter === 'yeni' ? 'Okunmamış geri bildirim yok.' : 'Henüz geri bildirim yok.'));
+};
+function feedbackCard(f) {
+  const isNew = f.status === 'yeni';
+  const k = FB_KINDS[f.kind] || [f.kind, ''];
+  return h('article', { class: 'card' + (isNew ? '' : ' closed') },
+    h('div', { class: 'row' },
+      h('span', { class: 'tag ' + k[1] }, k[0]),
+      h('strong', {}, '@' + (f.username || 'silinmiş hesap')),
+      h('span', { class: 'meta' }, '· ' + fmtDate(f.created_at) + (f.app_version ? ' · Sürüm ' + f.app_version : '') + (f.device ? ' · ' + f.device : ''))),
+    h('div', { class: 'quote', style: 'white-space:pre-wrap' }, f.body),
+    isNew ? h('div', { class: 'row', style: 'margin-top:10px' },
+      h('button', { class: 'btn', onclick: (e) => act(e.currentTarget,
+        () => api('/feedback?id=eq.' + f.id, { method: 'PATCH', body: { status: 'okundu' } }), 'Okundu olarak işaretlendi.') }, 'Okundu İşaretle')) : null);
 }
 
 // ----- Kullanıcılar -----
