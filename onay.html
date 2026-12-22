@@ -48,7 +48,7 @@
   <section id="err" class="hidden">
     <div class="badge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 7.5v6M12 17h.01"/></svg></div>
     <h1 id="errTitle">Bağlantı geçersiz</h1>
-    <p id="errText">Bu onay bağlantısının süresi dolmuş ya da daha önce kullanılmış. Uygulamadan tekrar kayıt olmayı deneyerek yeni bir bağlantı isteyebilirsin.</p>
+    <p id="errText">Bu onay bağlantısının süresi dolmuş ya da daha önce kullanılmış. E-postanı daha önce onayladıysan uygulamada giriş yapman yeterli. Onaylamadıysan yine giriş yapmayı dene, uygulama sana yeni bir bağlantı gönderebilir.</p>
   </section>
 </main>
 <script>
@@ -69,7 +69,8 @@
   } else if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
     // Telefondaysa: aynı parametrelerle uygulamayı açıp oturumu otomatik başlat.
     var btn = document.getElementById('open');
-    btn.href = 'com.otokulup.otokulup://login-callback' + location.search + location.hash;
+    // Oturum kodu yoksa (yeniden gönderilen e-posta) uygulama yalnızca açılır.
+    btn.href = 'com.otokulup.otokulup://login-callback' + (q.get('code') ? location.search : '');
     btn.classList.remove('hidden');
     document.getElementById('desk').textContent = 'Uygulama yüklü değilse önce mağazadan indir.';
   }
