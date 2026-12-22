@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-cCkkvP5T2DLPw/MAvGfFdigDQ8MzTNd6p0+qF3l/0Ww='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UrpkCHwKAlUWRmLle3KnwweScBSP7AE13Qu3mMMNI2U='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -287,12 +287,15 @@ async function api(path, { method = 'GET', body, prefer } = {}) {
 }
 const rpc = (fn, args) => api('/rpc/' + fn, { method: 'POST', body: args || {} });
 async function removeFiles(bucket, paths) {
-  if (!paths.length) return;
+  if (!paths.length) return 0;
   await refreshIfNeeded();
-  await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
+  const r = await fetch(`${SUPABASE_URL}/storage/v1/object/${bucket}`, {
     method: 'DELETE', headers: { apikey: ANON_KEY, Authorization: 'Bearer ' + session.access_token,
       'Content-Type': 'application/json' }, body: JSON.stringify({ prefixes: paths }),
   });
+  // İzin yoksa sunucu hata vermez, boş liste döner: silinen sayısını döndür.
+  if (!r.ok) throw new ApiError('Dosyalar silinemedi.');
+  return (await r.json()).length;
 }
 
 // ---------- Giriş akışı ----------
@@ -424,15 +427,19 @@ async function updateOpenCount() {
 const sure = (msg) => window.confirm(msg);
 async function act(btn, fn, done) {
   btn.disabled = true;
-  try { await fn(); toast(done); await show(current); }
+  try {
+    // İşlem { warning } döndürdüyse "tamam" yerine o gösterilir.
+    const warning = (await fn())?.warning;
+    toast(warning || done, !!warning);
+    await show(current);
+  }
   catch (err) { toast(err.message, true); btn.disabled = false; }
 }
 
 // ----- Şikâyetler -----
 let reportFilter = 'acik';
 views.reports = async () => {
-  const q = reportFilter === 'acik' ? '&status=eq.acik' : '';
-  const rows = await api('/report_feed?select=*' + q + '&order=status.asc,created_at.desc&limit=200');
+  const rows = await rpc('admin_reports', { p_only_open: reportFilter === 'acik' });
   const seg = h('div', { class: 'seg', role: 'group', 'aria-label': 'Şikâyet filtresi' },
     h('button', { 'aria-pressed': String(reportFilter === 'acik'), onclick: () => { reportFilter = 'acik'; show('reports'); } }, 'Açık'),
     h('button', { 'aria-pressed': String(reportFilter === 'hepsi'), onclick: () => { reportFilter = 'hepsi'; show('reports'); } }, 'Tümü'));
@@ -445,7 +452,9 @@ views.reports = async () => {
 };
 function reportCard(r) {
   const open = r.status === 'acik';
-  const removable = open && (r.target_type === 'post' || r.target_type === 'comment');
+  // Genel (resmî) topluluklar kaldırılamaz; sunucu da izin vermez.
+  const removable = open && r.preview != null && (r.target_type === 'post' || r.target_type === 'comment'
+    || (r.target_type === 'community' && !r.is_official));
   const status = { acik: ['Açık', 'red'], kapatildi: ['İçerik kaldırıldı', 'green'], incelendi: ['Sorun yok', ''] }[r.status] || [r.status, ''];
   return h('article', { class: 'card' + (open ? '' : ' closed') },
     h('div', { class: 'row' },
@@ -453,15 +462,20 @@ function reportCard(r) {
       h('strong', {}, TARGETS[r.target_type] || r.target_type),
       h('span', { class: 'meta' }, '· ' + (REASONS[r.reason] || r.reason) + ' · @' + (r.reporter_username || 'silinmiş hesap') + ' · ' + fmtDate(r.created_at))),
     h('div', { class: 'quote' }, r.preview ?? 'İçerik artık yok (silinmiş).'),
+    r.target_username && r.target_type !== 'user' ? h('div', { class: 'meta' },
+      (r.target_type === 'community' ? 'Kurucu: @' : 'Yazan: @') + r.target_username) : null,
+    r.target_banned ? h('span', { class: 'tag red' }, 'Hesap askıda') : null,
     r.details ? h('div', { class: 'meta' }, 'Şikâyet notu: ', r.details) : null,
     open ? h('div', { class: 'row', style: 'margin-top:10px' },
       removable ? h('button', { class: 'btn danger', onclick: (e) => {
-        if (!sure(`${TARGETS[r.target_type]} herkes için kalıcı olarak silinecek. Emin misin?`)) return;
+        if (!sure(r.target_type === 'community'
+          ? 'Topluluk kalıcı olarak silinecek. İçindeki gönderiler silinmez, topluluksuz kalır. Emin misin?'
+          : `${TARGETS[r.target_type]} herkes için kalıcı olarak silinecek. Emin misin?`)) return;
         act(e.currentTarget, () => removeContent(r), 'İçerik kaldırıldı.');
       } }, 'İçeriği Kaldır') : null,
       h('button', { class: 'btn', onclick: (e) => act(e.currentTarget,
         () => api('/reports?id=eq.' + r.id, { method: 'PATCH', body: { status: 'incelendi' } }), 'Şikâyet kapatıldı.') }, 'Sorun Yok'),
-      r.target_user_id ? h('button', { class: 'btn ghost-danger', onclick: (e) => {
+      r.target_user_id && !r.target_banned && !r.target_is_admin ? h('button', { class: 'btn ghost-danger', onclick: (e) => {
         if (!sure('Bu kullanıcının hesabı askıya alınsın mı? Gönderi ve yorumları gizlenir, yeni içerik paylaşamaz.')) return;
         act(e.currentTarget, () => rpc('set_user_banned', { p_user: r.target_user_id, p_banned: true }), 'Hesap askıya alındı.');
       } }, 'Kullanıcıyı Askıya Al') : null,
@@ -476,9 +490,11 @@ async function removeContent(r) {
   const images = paths.filter((p) => !p.startsWith('post-audio:'));
   if (images.length) images.push(images[0].replace(/\.\w+$/, '_t.jpg'));
   const audio = paths.filter((p) => p.startsWith('post-audio:')).map((p) => p.slice('post-audio:'.length));
-  await removeFiles('post-images', images).catch(() => {});
-  await removeFiles('post-audio', audio).catch(() => {});
+  let removed = 0;
+  try { removed = await removeFiles('post-images', images) + await removeFiles('post-audio', audio); }
+  catch { /* aşağıda uyarılır */ }
   await api('/reports?target_id=eq.' + r.target_id + '&status=eq.acik', { method: 'PATCH', body: { status: 'kapatildi' } });
+  if (paths.length && !removed) return { warning: 'İçerik kaldırıldı ama dosyaları silinemedi. Ana yönetici İstatistikler > Dosya Temizliği bölümünden silebilir.' };
 }
 
 // ----- Geri bildirimler -----
@@ -619,8 +635,31 @@ views.stats = async () => {
     s.top_communities.length ? [h('h3', {}, 'En Hareketli Topluluklar (30 Gün)'),
       h('table', {}, h('tbody', {}, s.top_communities.map((c) => h('tr', {}, h('td', {}, c.name), h('td', { class: 'num' }, c.posts + ' gönderi')))))] : null,
     h('h3', {}, 'Kapasite (Ücretsiz Plan)'),
-    h('div', { class: 'tiles' }, usage('Veritabanı', s.db_bytes, s.db_limit), usage('Fotoğraf ve Ses', s.storage_bytes, s.storage_limit)));
+    h('div', { class: 'tiles' }, usage('Veritabanı', s.db_bytes, s.db_limit), usage('Fotoğraf ve Ses', s.storage_bytes, s.storage_limit)),
+    isOwner ? await orphanSection() : null);
 };
+
+// Dosya temizliği: silinmiş gönderi ve hesaplardan geride kalan dosyalar.
+async function orphanSection() {
+  let files;
+  try { files = await rpc('admin_orphan_files'); }
+  catch (err) { return h('p', { class: 'meta' }, 'Dosya temizliği yüklenemedi: ' + err.message); }
+  return h('div', {},
+    h('h3', {}, 'Dosya Temizliği'),
+    h('p', { class: 'lead' }, 'Hiçbir gönderi, profil ya da topluluğun kullanmadığı fotoğraf ve sesler (1 günden eski).'),
+    files.length ? h('button', { class: 'btn danger', onclick: (e) => {
+      if (!sure(files.length + ' kullanılmayan dosya kalıcı olarak silinecek. Bu işlem geri alınamaz. Emin misin?')) return;
+      act(e.currentTarget, () => removeOrphans(files), 'Kullanılmayan dosyalar silindi.');
+    } }, files.length + ' Dosyayı Sil') : h('div', { class: 'empty' }, 'Kullanılmayan dosya yok.'));
+}
+async function removeOrphans(files) {
+  let removed = 0;
+  for (const bucket of new Set(files.map((f) => f.bucket))) {
+    const names = files.filter((f) => f.bucket === bucket).map((f) => f.name);
+    for (let i = 0; i < names.length; i += 100) removed += await removeFiles(bucket, names.slice(i, i + 100));
+  }
+  if (removed < files.length) return { warning: `${files.length} dosyadan ${removed} tanesi silindi.` };
+}
 
 // ----- Uygulama durumu -----
 views.status = async () => {
