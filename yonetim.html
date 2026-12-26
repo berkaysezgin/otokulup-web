@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex, nofollow">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UrpkCHwKAlUWRmLle3KnwweScBSP7AE13Qu3mMMNI2U='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-sho6uXkq6DMMq1xd4Dr57mIseWiD6jYyj382ocKlEPQ='; style-src 'unsafe-inline'; img-src data: https://ipzvgusbspqmvjiibfmj.supabase.co; connect-src https://ipzvgusbspqmvjiibfmj.supabase.co; base-uri 'none'; form-action 'none'">
 <title>Yönetim · OtoKulüp</title>
 <style>
   :root {
@@ -76,6 +76,7 @@
   .tag { display: inline-block; font-size: 11px; font-weight: 700; padding: 1px 8px; border-radius: 999px;
          background: var(--bg); color: var(--muted); }
   .tag.red { background: var(--red-soft); color: var(--red); }
+  .tag.blue { background: #E8F0FE; color: #1D5BD6; white-space: nowrap; }
   .tag.green { background: var(--green-soft); color: var(--green); }
   .tag.orange { background: var(--orange-soft); color: var(--orange); }
   .empty { padding: 40px 0; text-align: center; color: var(--muted); }
@@ -169,6 +170,7 @@
     <div class="brand"><svg class="logo"><use href="#logo"/></svg><div>OtoKulüp<small>Yönetim</small></div></div>
     <button data-tab="reports">Şikâyetler <span class="count" id="open-count" hidden></span></button>
     <button data-tab="feedback">Geri Bildirimler <span class="count" id="fb-count" hidden></span></button>
+    <button data-tab="communities">Kulüpler</button>
     <button data-tab="users" hidden>Kullanıcılar</button>
     <button data-tab="words">Yasaklı Kelimeler</button>
     <button data-tab="stats">İstatistikler</button>
@@ -527,6 +529,42 @@ function feedbackCard(f) {
         () => api('/feedback?id=eq.' + f.id, { method: 'PATCH', body: { status: 'okundu' } }), 'Okundu olarak işaretlendi.') }, 'Okundu İşaretle')) : null);
 }
 
+// ----- Kulüpler (mavi tik) -----
+let clubQuery = '', clubFilter = 'all';
+views.communities = async () => {
+  const rows = await rpc('admin_communities', { p_query: clubQuery || null, p_filter: clubFilter });
+  const search = h('input', { type: 'search', placeholder: 'Kulüp ya da kurucu adı', value: clubQuery, 'aria-label': 'Kulüp ara' });
+  search.addEventListener('keydown', (e) => { if (e.key === 'Enter') { clubQuery = search.value.trim(); show('communities'); } });
+  const f = (key, label) => h('button', { 'aria-pressed': String(clubFilter === key), onclick: () => { clubFilter = key; clubQuery = search.value.trim(); show('communities'); } }, label);
+  return h('section', {},
+    h('h2', {}, 'Kulüpler'),
+    h('p', { class: 'lead' }, 'Mavi tiki buradan verip geri alırsın. Tikli kulübün adı ya da kurucusu değişirse tik kendiliğinden kalkar. En kalabalık 100 kulüp listelenir; aramak için yaz ve Enter\'a bas.'),
+    h('div', { class: 'toolbar' }, search,
+      h('div', { class: 'seg', role: 'group', 'aria-label': 'Kulüp filtresi' },
+        f('all', 'Tümü'), f('verified', 'Mavi Tikli'), f('unverified', 'Tiksiz'))),
+    rows.length ? h('table', {},
+      h('thead', {}, h('tr', {}, ['Kulüp', 'Kurucu', 'Üye', 'Gönderi', 'Kuruluş', 'Açık Şikâyet', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, rows.map((c) => h('tr', {},
+        h('td', {}, h('strong', {}, c.name), ' ',
+          c.verified_at ? h('span', { class: 'tag blue', title: 'Verildi: ' + fmtDate(c.verified_at) }, '✓ Mavi Tikli') : null,
+          h('div', { class: 'meta' }, c.description)),
+        h('td', {}, c.is_official ? 'OtoKulüp (resmî)' : c.owner_username ? '@' + c.owner_username : 'Kurucusu yok',
+          c.owner_banned ? h('span', { class: 'tag red' }, 'Askıda') : null),
+        h('td', { class: 'num' }, c.member_count), h('td', { class: 'num' }, c.post_count),
+        h('td', {}, fmtDay(c.created_at)),
+        h('td', { class: 'num' }, c.open_reports ? h('span', { class: 'tag red' }, c.open_reports) : '0'),
+        h('td', {}, verifyButton(c))))))
+      : h('div', { class: 'empty' }, 'Kulüp bulunamadı.'));
+};
+function verifyButton(c) {
+  const on = !c.verified_at;
+  return h('button', { class: on ? 'btn' : 'btn ghost-danger', onclick: (e) => {
+    if (!sure(on ? '"' + c.name + '" mavi tik alsın mı? Bütün üyeler bu kulübü OtoKulüp onaylı görecek.'
+      : '"' + c.name + '" kulübünün mavi tiki kaldırılsın mı?')) return;
+    act(e.currentTarget, () => rpc('admin_set_verified', { p_community: c.id, p_on: on }), on ? 'Mavi tik verildi.' : 'Mavi tik kaldırıldı.');
+  } }, on ? 'Mavi Tik Ver' : 'Tiki Kaldır');
+}
+
 // ----- Kullanıcılar -----
 let userQuery = '', userFilter = 'all';
 views.users = async () => {
@@ -540,7 +578,7 @@ views.users = async () => {
     h('div', { class: 'toolbar' }, search,
       h('div', { class: 'seg', role: 'group', 'aria-label': 'Kullanıcı filtresi' },
         f('all', 'Tümü'), f('reported', 'Şikâyet Edilen'), f('banned', 'Askıdakiler'), f('admins', 'Yöneticiler'))),
-    isOwner ? h('p', { class: 'meta', style: 'margin:-6px 0 12px' }, 'Ana yönetici olarak yöneticilik verip geri alabilirsin. Yöneticiler şikâyetleri, yasaklı kelimeleri ve geri bildirimleri yönetir; kullanıcı listesini ve uygulama durumunu göremez, kimseyi yönetici yapamaz.') : null,
+    isOwner ? h('p', { class: 'meta', style: 'margin:-6px 0 12px' }, 'Ana yönetici olarak yöneticilik verip geri alabilirsin. Yöneticiler şikâyetleri, yasaklı kelimeleri, geri bildirimleri ve mavi tikleri yönetir; kullanıcı listesini ve uygulama durumunu göremez, kimseyi yönetici yapamaz.') : null,
     rows.length ? h('table', {},
       h('thead', {}, h('tr', {}, ['Kullanıcı', 'E-posta', 'Katılma', 'Son Hareket', 'Gönderi', 'Yorum', 'Açık Şikâyet', ''].map((t) => h('th', {}, t)))),
       h('tbody', {}, rows.map((u) => h('tr', {},
@@ -571,7 +609,7 @@ function adminButton(u) {
   } }, 'Yöneticiliği Kaldır');
   if (u.banned_at) return null;
   return h('button', { class: 'btn', onclick: (e) => {
-    if (!sure('@' + u.username + ' yönetici olsun mu? Şikâyetleri (içerik kaldırma ve şikâyet edileni askıya alma dahil), yasaklı kelimeleri ve geri bildirimleri yönetebilir. Kullanıcı listesini, e-postaları ve uygulama durumunu göremez. Panele ilk girişte iki adımlı doğrulama kurması gerekir.')) return;
+    if (!sure('@' + u.username + ' yönetici olsun mu? Şikâyetleri (içerik kaldırma ve şikâyet edileni askıya alma dahil), yasaklı kelimeleri, geri bildirimleri ve mavi tikleri yönetebilir. Kullanıcı listesini, e-postaları ve uygulama durumunu göremez. Panele ilk girişte iki adımlı doğrulama kurması gerekir.')) return;
     act(e.currentTarget, () => rpc('admin_set_admin', { p_user: u.id, p_admin: true }), '@' + u.username + ' artık yönetici.');
   } }, 'Yönetici Yap');
 }
